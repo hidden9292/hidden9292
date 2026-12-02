@@ -141,9 +141,12 @@ body.theme-light .message-reaction-picker{box-shadow:0 8px 24px #0002}
 #gameUpgradeButton{width:100%;padding:9px 10px;border-radius:8px;border:1px solid #9a5cff;background:linear-gradient(90deg,#5422a8,#086a91);color:#fff;font-weight:700;font-size:11px;box-shadow:0 0 12px #7c3aed55}
 #gameUpgradeButton:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
 .game-idle-note{font-size:10px;color:#c4b5fd;margin-top:6px;line-height:1.35}
+.sim-toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:10px;background:var(--panel2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:11px}.sim-toolbar label{display:flex;flex-direction:column;gap:5px;color:var(--muted)}.sim-toolbar select,.sim-toolbar input{width:100%;min-width:0}.sim-toolbar select{background:var(--panel);color:var(--text);border:1px solid var(--border);padding:7px;border-radius:7px}.sim-toolbar input[type=range]{accent-color:var(--accent2)}.sim-toolbar output{color:var(--text);font-weight:700}.sim-actions{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}.sim-actions button{padding:8px 13px;border-radius:8px;background:var(--accent2);color:white;font-weight:700}.sim-info{display:flex;flex-direction:column;gap:10px}.sim-info p{font-size:12px;line-height:1.5;color:var(--muted)}.sim-metric{display:flex;justify-content:space-between;gap:8px;padding:8px;background:var(--panel);border-radius:7px;font-size:11px}.sim-metric strong{color:var(--text)}#platformerCanvas{image-rendering:auto;touch-action:manipulation;max-height:calc(100% - 220px)}
 @media(max-width:850px){.game-layout{grid-template-columns:1fr;grid-template-rows:minmax(250px,1fr) auto;overflow:auto}.game-sidebar{border-left:0;border-top:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr}.game-sidebar .game-side-section:first-child{border-right:1px solid var(--border)}.game-chat-section{grid-column:1/-1;min-height:230px}#gameLeaderboard{max-height:150px}.game-window{height:96vh}.game-touch-controls{display:flex}.game-help{display:none}}
 @media(max-width:520px){.game-backdrop{padding:0}.game-window{height:100vh;width:100%;border-radius:0}.game-main{padding:9px}.game-sidebar{grid-template-columns:1fr}.game-sidebar .game-side-section:first-child{border-right:0;border-bottom:1px solid var(--border)}#gameLeaderboard{max-height:100px}.game-chat-section{min-height:220px}.sidebar-extra-actions{grid-template-columns:1fr 1fr}}
 
+
+.combat-toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:10px;background:var(--panel2);border:1px solid var(--border);border-radius:10px;margin-top:9px;color:var(--text);font-size:12px}.combat-toolbar label{display:flex;align-items:center;gap:7px;color:var(--muted)}.combat-toolbar select{background:var(--panel);color:var(--text);border:1px solid var(--border);padding:8px;border-radius:7px}.combat-toolbar button,.combat-touch button{background:var(--accent2);color:white;padding:8px 12px;border-radius:8px;font-weight:700}.combat-toolbar button:disabled{opacity:.5}.combat-controls{display:flex;gap:12px;flex-wrap:wrap;padding:9px 2px;color:var(--muted);font-size:11px}.combat-controls b{color:var(--text)}.combat-touch{display:none;gap:8px;padding:7px 0}.combat-touch button{flex:1;min-height:42px;touch-action:none}.combat-player-list{display:flex;flex-direction:column;gap:7px;margin-top:10px}.combat-player{display:flex;justify-content:space-between;gap:8px;padding:8px;background:var(--panel);border-radius:7px;font-size:12px}.combat-player small{color:var(--muted)}@media(max-width:760px){.combat-touch{display:flex}.combat-controls{display:none}}
 </style>
 </head>
 <body>
@@ -329,20 +332,25 @@ body.theme-light .message-reaction-picker{box-shadow:0 8px 24px #0002}
 
 <div class="modal-backdrop" id="announcementsModal"><div class="modal" style="max-width:560px;max-height:85vh;overflow:auto"><h2>Announcements</h2><p>Updates published by the Whisper Math administrator.</p><div class="announcement-list" id="announcementList"><div class="admin-note">Loading announcements…</div></div><div class="modal-buttons"><button class="primary" onclick="closeModal('announcementsModal')">Close</button></div></div></div>
 
-<div class="game-backdrop" id="gameModal" aria-label="Shared platformer game">
+<div class="game-backdrop" id="gameModal" aria-label="Whisper combat platformer">
   <div class="game-window">
-    <div class="game-topbar"><div class="game-topbar-copy"><h2>RGB Neon World · Idle Platformer</h2><p>Shared multiplayer map · Rainbow platforms · Collect stars · Build your idle reactor</p></div><button class="game-close" type="button" onclick="exitGame()" title="Exit game">✕</button></div>
+    <div class="game-topbar"><div class="game-topbar-copy"><h2 id="gameMapTitle">Whisper Arena</h2><p>Platformer combat · Battle training bots or other signed-in players</p></div><button class="game-close" type="button" onclick="exitGame()" title="Exit game">✕</button></div>
     <div class="game-layout">
       <div class="game-main">
-        <div class="game-hud"><span><strong id="gameScore">Stars collected: 0</strong></span><span id="gameOnline">Players online: 0</span><span id="gameIdleHud">Idle stars: 0</span><span id="gameConnection">Connecting…</span></div>
-        <canvas id="platformerCanvas" width="960" height="540" aria-label="Platformer game world"></canvas>
-        <div class="game-help">Move: A / D or ← / → · Jump: W / ↑ / Space · Collect neon stars, buy reactor upgrades, and earn idle stars while you're away. Everyone uses the same world coordinates.</div>
-        <div class="game-touch-controls"><button type="button" data-game-key="ArrowLeft">◀</button><button type="button" data-game-key="Space">⬆ Jump</button><button type="button" data-game-key="ArrowRight">▶</button></div>
+        <div class="game-hud"><span><strong id="combatStatus">Choose a mode</strong></span><span id="combatHealth">Health: 100</span><span id="gameConnection">Offline training</span></div>
+        <canvas id="platformerCanvas" width="960" height="540" aria-label="2D platformer combat game"></canvas>
+        <div class="combat-toolbar">
+          <label>Game mode <select id="combatMode"><option value="bots">Battle training bots</option><option value="online">Online arena</option></select></label>
+          <button type="button" id="combatStart">Start / Restart</button>
+          <button type="button" id="combatPause">Pause</button>
+          <span id="combatScore">KOs: 0</span>
+        </div>
+        <div class="combat-controls"><span><b>Move</b> A / D or ← / →</span><span><b>Jump</b> W / ↑ / Space</span><span><b>Attack</b> J</span><span><b>Mobile</b> use the buttons</span></div>
+        <div class="combat-touch"><button type="button" data-combat-key="ArrowLeft">◀</button><button type="button" data-combat-key="Space">JUMP</button><button type="button" data-combat-key="ArrowRight">▶</button><button type="button" data-combat-key="KeyJ">HIT</button></div>
       </div>
       <aside class="game-sidebar">
-        <section class="game-side-section"><h3>🏆 Leaderboard</h3><div id="gameLeaderboard"><div class="game-side-note">Loading scores…</div></div><p class="game-side-note">Scores are stored on the free client-side setup and are not cheat-proof.</p></section>
-        <section class="game-side-section game-idle-section"><h3>⚡ RGB Idle Reactor</h3><div class="game-idle-balance" id="gameIdleBalance">0.0 ★</div><div class="game-idle-rate" id="gameIdleRate">0.2 stars / minute</div><button id="gameUpgradeButton" type="button" onclick="buyIdleUpgrade()">Upgrade reactor · 25 ★</button><div class="game-idle-note" id="gameIdleLevel">Reactor level 0 · Up to 8 hours of offline earnings</div></section>
-        <section class="game-side-section game-chat-section"><h3>💬 Game chat</h3><div id="gameChatList" aria-live="polite"><div class="game-side-note">Joining game chat…</div></div><form id="gameChatForm"><input id="gameChatInput" maxlength="180" autocomplete="off" placeholder="Say something…"><button type="submit">Send</button></form><p class="game-side-note">Keep chat friendly. Don't share personal information.</p></section>
+        <section class="game-side-section"><h3>🏆 Arena</h3><p id="combatExplanation" class="game-side-note">Choose training bots for a solo match, or Online arena to see other signed-in players.</p><div id="combatPlayerList" class="combat-player-list"><div class="game-side-note">No match running.</div></div><p class="game-side-note">Online mode shares player positions and cartoon hit events through Firebase Realtime Database. Bot mode works locally.</p></section>
+        <section class="game-side-section"><h3>🎮 How to play</h3><p class="game-side-note">Land on platforms, avoid enemy attacks, and press J to perform a short-range energy strike. This is a cartoon-style game with no realistic weapons or gore.</p></section>
       </aside>
     </div>
   </div>
@@ -1347,18 +1355,61 @@ const GAME_PLAYER_HEIGHT = 46;
 const GAME_GRAVITY = 1500;
 const GAME_MOVE_SPEED = 285;
 const GAME_JUMP_SPEED = 610;
-const gamePlatforms = [
-  {x:0,y:490,w:4200,h:100},
-  {x:270,y:390,w:190,h:16},{x:580,y:330,w:185,h:16},{x:900,y:410,w:185,h:16},
-  {x:1200,y:345,w:190,h:16},{x:1515,y:280,w:185,h:16},{x:1820,y:385,w:220,h:16},
-  {x:2185,y:320,w:185,h:16},{x:2490,y:250,w:205,h:16},{x:2830,y:370,w:220,h:16},
-  {x:3190,y:305,w:190,h:16},{x:3500,y:230,w:210,h:16},{x:3820,y:380,w:180,h:16}
+const GAME_MAPS = [
+  {name:"Neon City", hue:0, platforms:[
+    [0,490,4200,100],[270,390,190,16],[580,330,185,16],[900,410,185,16],
+    [1200,345,190,16],[1515,280,185,16],[1820,385,220,16],[2185,320,185,16],
+    [2490,250,205,16],[2830,370,220,16],[3190,305,190,16],[3500,230,210,16],[3820,380,180,16]
+  ], coins:[[355,357],[670,297],[990,377],[1295,312],[1605,247],[1925,352],[2278,287],[2590,217],[2940,337],[3280,272],[3600,197],[3905,347],[770,450],[1730,450],[2700,450],[3400,450]]},
+  {name:"Crystal Caverns", hue:72, platforms:[
+    [0,490,4200,100],[220,410,210,16],[510,350,190,16],[790,290,190,16],[1080,375,210,16],
+    [1390,315,190,16],[1680,245,210,16],[1990,355,210,16],[2290,295,190,16],[2570,220,210,16],
+    [2890,340,210,16],[3200,275,190,16],[3490,205,210,16],[3820,360,180,16]
+  ], coins:[[320,377],[600,317],[880,257],[1175,342],[1480,282],[1785,212],[2090,322],[2385,262],[2675,187],[2995,307],[3300,242],[3595,172],[3900,327],[720,450],[1880,450],[3050,450]]},
+  {name:"Sky Islands", hue:190, platforms:[
+    [0,490,4200,100],[180,420,175,16],[430,350,170,16],[690,285,170,16],[950,370,170,16],
+    [1210,300,175,16],[1480,225,175,16],[1750,335,180,16],[2030,265,175,16],[2310,190,180,16],
+    [2600,320,180,16],[2890,245,175,16],[3170,170,180,16],[3470,300,180,16],[3790,390,190,16]
+  ], coins:[[265,387],[515,317],[775,252],[1035,337],[1295,267],[1565,192],[1840,302],[2115,232],[2395,157],[2685,287],[2975,212],[3255,137],[3555,267],[3875,357],[850,450],[2200,450]]}
 ];
-const gameCoins = [
-  {x:355,y:357},{x:670,y:297},{x:990,y:377},{x:1295,y:312},{x:1605,y:247},
-  {x:1925,y:352},{x:2278,y:287},{x:2590,y:217},{x:2940,y:337},{x:3280,y:272},
-  {x:3600,y:197},{x:3905,y:347},{x:770,y:450},{x:1730,y:450},{x:2700,y:450},{x:3400,y:450}
-];
+let gameMapIndex = -1;
+let gameCurrentMap = GAME_MAPS[0];
+let gamePlatforms = GAME_MAPS[0].platforms.map(([x,y,w,h])=>({x,y,w,h}));
+let gameCoins = GAME_MAPS[0].coins.map(([x,y])=>({x,y}));
+let gameEnemies = [];
+let gameHazards = [];
+let gamePowerups = [];
+let gamePowerupCooldowns = new Map();
+function createGameHazards() {
+  gameHazards = [620, 1420, 2240, 3060, 3720].map((x,i)=>({
+    x, y:470, w:38, h:20, phase:i*1.7
+  }));
+}
+function createGameEnemies() {
+  gameEnemies = [820, 1770, 2700, 3500].map((x,i)=>({
+    x, y:444, w:30, h:46, minX:x-95, maxX:x+95, vx:i%2 ? -78 : 78, phase:i
+  }));
+}
+function createGamePowerups() {
+  gamePowerups = [
+    {id:"speed",type:"speed",x:1080,y:340,label:"S",hue:48},
+    {id:"jump",type:"jump",x:2380,y:255,label:"J",hue:185},
+    {id:"speed2",type:"speed",x:3300,y:235,label:"S",hue:48}
+  ];
+}
+function activateGamePowerup(type) {
+  const until = Date.now()+8000;
+  if (type==="speed") gamePlayer.speedUntil=until;
+  if (type==="jump") gamePlayer.jumpUntil=until;
+  showToast(type==="speed" ? "Speed boost active for 8 seconds!" : "Jump boost active for 8 seconds!");
+}
+function gameRectanglesOverlap(a,b) {
+  return a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.y+a.h > b.y;
+}
+function gameRespawnPlayer() {
+  gamePlayer.x=gameSpawnX(); gamePlayer.y=490-GAME_PLAYER_HEIGHT;
+  gamePlayer.vx=0; gamePlayer.vy=0; gamePlayer.grounded=true;
+}
 function gameSpawnX() {
   let hash = 0;
   for (const ch of currentUser.uid) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
@@ -1501,7 +1552,7 @@ function drawPlatformer() {
   if (!canvas || !gamePlayer) return;
   const ctx = canvas.getContext("2d");
   const now = Date.now();
-  const hue = (now / 42) % 360;
+  const hue = ((now / 42) + (gameCurrentMap?.hue || 0)) % 360;
   const cameraX = Math.max(0, Math.min(GAME_WORLD_WIDTH - GAME_VIEW_WIDTH, gamePlayer.x - GAME_VIEW_WIDTH * 0.43));
 
   // Deep neon sky with a slowly cycling RGB horizon.
@@ -1558,6 +1609,40 @@ function drawPlatformer() {
     ctx.fillRect(platform.x+3,platform.y+2,Math.max(0,platform.w-6),3);
   });
 
+  // Moving enemies: glowing patrol bots.
+  gameEnemies.forEach((enemy,index) => {
+    const bob=Math.sin(now/150+enemy.phase)*3;
+    ctx.save(); ctx.shadowColor="#fb7185"; ctx.shadowBlur=18;
+    ctx.fillStyle="#fb7185"; ctx.fillRect(enemy.x,enemy.y+bob,enemy.w,enemy.h);
+    ctx.shadowBlur=0; ctx.fillStyle="#3b1024";
+    ctx.fillRect(enemy.x+6,enemy.y+12+bob,5,5); ctx.fillRect(enemy.x+19,enemy.y+12+bob,5,5);
+    ctx.fillStyle="#fff"; ctx.fillRect(enemy.x+5,enemy.y+enemy.h-5+bob,20,3);
+    ctx.restore();
+  });
+
+  // Floor hazards are clearly marked glowing warning strips.
+  gameHazards.forEach((hazard,index) => {
+    const pulse=0.65+Math.sin(now/130+hazard.phase)*0.25;
+    ctx.save(); ctx.globalAlpha=pulse; ctx.shadowColor="#fb923c"; ctx.shadowBlur=16;
+    ctx.fillStyle="#f97316"; ctx.fillRect(hazard.x,hazard.y,hazard.w,hazard.h);
+    ctx.fillStyle="#fff7ed";
+    for(let k=0;k<3;k++){ctx.beginPath();ctx.moveTo(hazard.x+5+k*11,hazard.y+17);ctx.lineTo(hazard.x+12+k*11,hazard.y+3);ctx.lineTo(hazard.x+18+k*11,hazard.y+17);ctx.fill();}
+    ctx.restore();
+  });
+
+  // Timed power-ups.
+  gamePowerups.forEach(item => {
+    if ((gamePowerupCooldowns.get(item.id)||0)>now) return;
+    const bob=Math.sin(now/220+item.hue)*5;
+    ctx.save(); ctx.translate(item.x,item.y+bob); ctx.rotate(now/700);
+    ctx.shadowColor=`hsl(${item.hue} 100% 65%)`; ctx.shadowBlur=22;
+    ctx.fillStyle=`hsl(${item.hue} 100% 60%)`; ctx.fillRect(-13,-13,26,26);
+    ctx.strokeStyle="#fff"; ctx.lineWidth=2; ctx.strokeRect(-13,-13,26,26);
+    ctx.restore();
+    ctx.fillStyle="#fff"; ctx.font="bold 12px Arial"; ctx.textAlign="center";
+    ctx.fillText(item.label,item.x,item.y+4+bob);
+  });
+
   // Collectible RGB stars.
   gameCoins.forEach((coin,index) => {
     if ((gameCoinCooldowns.get(index)||0) > now) return;
@@ -1582,7 +1667,7 @@ function drawPlatformer() {
     if (uid===currentUser.uid || !player || typeof player.x!=="number" || typeof player.y!=="number") return;
     if (Date.now()-Number(player.updatedAt||0)>18000) return;
     const playerHue = (Array.from(uid).reduce((sum,ch)=>sum+ch.charCodeAt(0),0)*7)%360;
-    const px = player.x-cameraX, py = player.y;
+    const px = player.x, py = player.y;
     ctx.save(); ctx.shadowColor=`hsl(${playerHue} 100% 65%)`; ctx.shadowBlur=24;
     const playerGradient = ctx.createLinearGradient(px,py,px+GAME_PLAYER_WIDTH,py+GAME_PLAYER_HEIGHT);
     playerGradient.addColorStop(0,`hsl(${playerHue} 100% 72%)`);
@@ -1594,7 +1679,7 @@ function drawPlatformer() {
   });
 
   // Local player has a continuously cycling RGB gradient.
-  const localX = gamePlayer.x-cameraX, localY = gamePlayer.y;
+  const localX = gamePlayer.x, localY = gamePlayer.y;
   ctx.save(); ctx.shadowColor=`hsl(${hue} 100% 65%)`; ctx.shadowBlur=28;
   const localGradient = ctx.createLinearGradient(localX,localY,localX+GAME_PLAYER_WIDTH,localY+GAME_PLAYER_HEIGHT);
   localGradient.addColorStop(0,`hsl(${hue} 100% 72%)`);
@@ -1603,6 +1688,11 @@ function drawPlatformer() {
   ctx.fillStyle=localGradient; ctx.fillRect(localX,localY,GAME_PLAYER_WIDTH,GAME_PLAYER_HEIGHT);
   ctx.shadowBlur=0; ctx.strokeStyle="#ffffff"; ctx.lineWidth=2; ctx.strokeRect(localX,localY,GAME_PLAYER_WIDTH,GAME_PLAYER_HEIGHT);
   ctx.fillStyle="#101827"; const eyeX=gamePlayer.facing>=0?21:7; ctx.fillRect(localX+eyeX,localY+12,5,5);
+  const moving=Math.abs(gamePlayer.vx)>2 && gamePlayer.grounded;
+  const legSwing=moving?Math.sin(now/65)*5:0;
+  ctx.fillStyle="#e0e7ff";
+  ctx.fillRect(localX+6,localY+GAME_PLAYER_HEIGHT-3,7,7+legSwing);
+  ctx.fillRect(localX+19,localY+GAME_PLAYER_HEIGHT-3,7,7-legSwing);
   ctx.restore(); ctx.restore();
 
   $("gameScore").textContent = `Stars collected: ${gamePlayer.score}`;
@@ -1616,10 +1706,13 @@ function platformerFrame(timestamp) {
   const left = gameKeyIsDown("ArrowLeft","KeyA");
   const right = gameKeyIsDown("ArrowRight","KeyD");
   const jumpDown = gameKeyIsDown("Space","ArrowUp","KeyW");
-  gamePlayer.vx = left===right ? 0 : (left ? -GAME_MOVE_SPEED : GAME_MOVE_SPEED);
+  const now = Date.now();
+  const speedMultiplier = now < (gamePlayer.speedUntil||0) ? 1.65 : 1;
+  const jumpMultiplier = now < (gamePlayer.jumpUntil||0) ? 1.55 : 1;
+  gamePlayer.vx = left===right ? 0 : (left ? -GAME_MOVE_SPEED : GAME_MOVE_SPEED) * speedMultiplier;
   if (gamePlayer.vx) gamePlayer.facing = Math.sign(gamePlayer.vx);
   gamePlayer.x = Math.max(0,Math.min(GAME_WORLD_WIDTH-GAME_PLAYER_WIDTH,gamePlayer.x+gamePlayer.vx*dt));
-  if (jumpDown && !gameLastJumpDown && gamePlayer.grounded) { gamePlayer.vy = -GAME_JUMP_SPEED; gamePlayer.grounded = false; }
+  if (jumpDown && !gameLastJumpDown && gamePlayer.grounded) { gamePlayer.vy = -GAME_JUMP_SPEED*jumpMultiplier; gamePlayer.grounded = false; }
   gameLastJumpDown = jumpDown;
   const oldBottom = gamePlayer.y + GAME_PLAYER_HEIGHT;
   gamePlayer.vy = Math.min(950,gamePlayer.vy + GAME_GRAVITY*dt);
@@ -1633,8 +1726,27 @@ function platformerFrame(timestamp) {
       }
     }
   }
-  if (gamePlayer.y > GAME_VIEW_HEIGHT+100) { gamePlayer.x = gameSpawnX(); gamePlayer.y = 610-GAME_PLAYER_HEIGHT; gamePlayer.vy=0; }
-  const now = Date.now();
+  if (gamePlayer.y > GAME_VIEW_HEIGHT+100) gameRespawnPlayer();
+
+  // Patrol enemies reverse direction at their lane boundaries.
+  gameEnemies.forEach(enemy=>{
+    enemy.x += enemy.vx*dt;
+    if(enemy.x<enemy.minX){enemy.x=enemy.minX;enemy.vx=Math.abs(enemy.vx);}
+    if(enemy.x>enemy.maxX){enemy.x=enemy.maxX;enemy.vx=-Math.abs(enemy.vx);}
+  });
+  const playerBox={x:gamePlayer.x+4,y:gamePlayer.y+4,w:GAME_PLAYER_WIDTH-8,h:GAME_PLAYER_HEIGHT-4};
+  if(gameEnemies.some(enemy=>gameRectanglesOverlap(playerBox,{x:enemy.x,y:enemy.y,w:enemy.w,h:enemy.h})) ||
+     gameHazards.some(hazard=>gameRectanglesOverlap(playerBox,hazard))) {
+    gameRespawnPlayer();
+    showToast("Watch out! You were sent back to the start.");
+  }
+  gamePowerups.forEach(item=>{
+    if((gamePowerupCooldowns.get(item.id)||0)>now) return;
+    if(gameRectanglesOverlap(playerBox,{x:item.x-15,y:item.y-15,w:30,h:30})) {
+      activateGamePowerup(item.type);
+      gamePowerupCooldowns.set(item.id,now+12000);
+    }
+  });
   gameIdleWallet.stars += gameIdleRatePerMinute() * dt / 60;
   gameCoins.forEach((coin,index) => {
     if ((gameCoinCooldowns.get(index)||0)>now) return;
@@ -1660,43 +1772,114 @@ function platformerFrame(timestamp) {
   }
   gameAnimationFrame = requestAnimationFrame(platformerFrame);
 }
-async function openGame() {
-  if (!currentUser || !rtdb) { showToast("The Realtime Database URL is not configured. Restore the URL in index.html first."); return; }
-  if (gameActive) return;
-  gameActive = true;
-  gameKeys.clear(); gameCoinCooldowns.clear(); gameLastFrameTime = 0; gameLastJumpDown = false; gameLastLeaderboardScore = -1;
-  gamePlayer = {x:gameSpawnX(),y:490-GAME_PLAYER_HEIGHT,vx:0,vy:0,facing:1,grounded:true,score:0};
-  gameIdleWallet = {stars:0,generatorLevel:0,lastClaimAt:0};
-  gameLastIdleSave = 0;
-  gameRemotePlayers = {}; gameLeaderboardData = {}; gameChatData = {};
-  $("gameConnection").textContent = "Connecting…";
-  $("gameModal").style.display = "flex";
-  drawPlatformer();
-  gamePlayerDisconnectRef = ref(rtdb,`game/players/${currentUser.uid}`);
-  try {
-    await loadGameIdleWallet();
-    await onDisconnect(gamePlayerDisconnectRef).remove();
-    await set(gamePlayerDisconnectRef,gamePlayerPayload());
-    gamePlayersUnsubscribe = onValue(ref(rtdb,"game/players"),snapshot => {
-      gameRemotePlayers = snapshot.val() || {};
-      $("gameOnline").textContent = `Players online: ${Object.keys(gameRemotePlayers).length}`;
-    },error => { $("gameConnection").textContent="Player sync unavailable"; showToast("Game player sync: "+error.message); });
-    gameLeaderboardUnsubscribe = onValue(ref(rtdb,"game/leaderboard"),snapshot => {
-      gameLeaderboardData = snapshot.val() || {}; renderGameLeaderboard();
-    },error => console.warn("Leaderboard listener:",error.message));
-    const chatQuery = rtdbQuery(ref(rtdb,"game/chat"),orderByChild("createdAt"),limitToLast(35));
-    gameChatUnsubscribe = onValue(chatQuery,snapshot => { gameChatData = snapshot.val() || {}; renderGameChat(); },error => console.warn("Game chat listener:",error.message));
-    $("gameConnection").textContent = "Connected to shared world";
-    gameLastSync = 0;
-    gameAnimationFrame = requestAnimationFrame(platformerFrame);
-  } catch (error) {
-    $("gameConnection").textContent = "Couldn't connect";
-    showToast("Couldn't enter shared world: "+error.message);
-    await exitGame();
-  }
+// -------------------- Whisper Physics Lab --------------------
+let simMode = "double";
+let simPaused = false;
+let simLastStamp = 0;
+let simElapsed = 0;
+let simState = {};
+let simTrail = [];
+let simLastEnergy = 0;
+function simValue(id, fallback) { const el=$(id); return el ? Number(el.value) : fallback; }
+function simGravity() { return simValue("simGravity",9.8); }
+function simMass() { return simValue("simMass",1); }
+function simForce() { return simValue("simForce",18); }
+function simAngle() { return simValue("simAngle",45)*Math.PI/180; }
+function simReset() {
+  simElapsed=0; simTrail=[];
+  if(simMode==="double") simState={a1:2.25,a2:2.05,w1:0,w2:0,L1:155,L2:145};
+  else if(simMode==="pendulum") simState={a1:2.35,w1:0,L1:205};
+  else if(simMode==="projectile") simState={x:95,y:435,vx:0,vy:0,launched:false,bounces:0};
+  else simState={x:480,y:65,vx:0,vy:0,r:22,bounces:0};
+  simPaused=false;
+  const pause=$("simPause"); if(pause) pause.textContent="Pause";
+  if($("simStatus")) $("simStatus").textContent="Simulation running";
+  drawPhysicsSimulation();
 }
+function simSetMode() {
+  simMode=$("simMode").value;
+  const launch=$("simLaunch"); if(launch) launch.style.display=simMode==="projectile"?"inline-block":"none";
+  const title=$("gameMapTitle");
+  const names={double:"Double Pendulum",pendulum:"Simple Pendulum",projectile:"Projectile Launcher",drop:"Drop and Bounce"};
+  if(title) title.textContent="Whisper Physics Lab · "+names[simMode];
+  const desc={double:"Two linked pendulums exchange energy. The coupled motion is highly sensitive to starting conditions.",pendulum:"A pendulum swings under gravity. Its length and gravity affect the period; mass does not change the ideal period.",projectile:"Launch a ball and observe its curved path. Gravity accelerates it downward while horizontal speed stays approximately constant.",drop:"Drop a ball and watch it accelerate under gravity, then bounce with energy lost at each impact."};
+  $("simExplanation").textContent=desc[simMode];
+  simReset();
+}
+function drawPhysicsSimulation() {
+  const canvas=$("platformerCanvas"); if(!canvas) return;
+  const ctx=canvas.getContext("2d"), W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  const bg=ctx.createLinearGradient(0,0,0,H); bg.addColorStop(0,"#0b1426"); bg.addColorStop(1,"#101d31"); ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle="rgba(148,163,184,.12)";ctx.lineWidth=1;
+  for(let x=0;x<=W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<=H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  ctx.fillStyle="#94a3b8";ctx.font="12px Arial";ctx.fillText("Gravity: "+simGravity().toFixed(1)+" m/s²",18,24);
+  const drawBob=(x,y,r,label)=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle="#38bdf8";ctx.shadowColor="#38bdf8";ctx.shadowBlur=18;ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle="#e0f2fe";ctx.lineWidth=2;ctx.stroke();if(label){ctx.fillStyle="#e2e8f0";ctx.font="12px Arial";ctx.fillText(label,x+15,y-12);}};
+  if(simMode==="double"||simMode==="pendulum"){
+    const pivotX=480,pivotY=95;
+    ctx.fillStyle="#cbd5e1";ctx.fillRect(pivotX-35,pivotY-8,70,12);
+    const x1=pivotX+Math.sin(simState.a1)*simState.L1,y1=pivotY+Math.cos(simState.a1)*simState.L1;
+    ctx.strokeStyle="#cbd5e1";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(pivotX,pivotY);ctx.lineTo(x1,y1);ctx.stroke();drawBob(x1,y1,simMode==="double"?16:19,"m₁");
+    if(simMode==="double"){
+      const x2=x1+Math.sin(simState.a2)*simState.L2,y2=y1+Math.cos(simState.a2)*simState.L2;
+      ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();drawBob(x2,y2,17,"m₂");
+    }
+    ctx.fillStyle="#94a3b8";ctx.fillText("Pivot",pivotX+42,pivotY+4);
+  } else {
+    const floor=455;ctx.fillStyle="#64748b";ctx.fillRect(0,floor,W,3);
+    if(simTrail.length>1){ctx.beginPath();ctx.moveTo(simTrail[0].x,simTrail[0].y);for(const pt of simTrail)ctx.lineTo(pt.x,pt.y);ctx.strokeStyle="#fbbf24";ctx.lineWidth=2;ctx.stroke();}
+    drawBob(simState.x,simState.y,simState.r||15,simMode==="drop"?"ball":"projectile");
+    if(simMode==="projectile"){
+      ctx.fillStyle="#94a3b8";ctx.fillRect(50,435,55,20);ctx.fillStyle="#cbd5e1";ctx.fillText("Launcher",48,475);
+      ctx.fillStyle="#cbd5e1";ctx.fillText(simState.launched?"In flight · bounces: "+simState.bounces:"Press Launch ball to fire",18,510);
+    }else{ctx.fillStyle="#cbd5e1";ctx.fillText("Bounces: "+simState.bounces,18,510);}
+  }
+  const speed=Math.hypot(simState.vx||0,simState.vy||0);
+  $("simReadout").textContent="Time: "+simElapsed.toFixed(2)+" s";
+  $("simTime").textContent=simElapsed.toFixed(2)+" s";
+  $("simEnergy").textContent=(simMode==="double"||simMode==="pendulum"?"ω₁ "+(simState.w1||0).toFixed(2)+" rad/s":"Speed "+speed.toFixed(2)+" m/s");
+  $("simMassReadout").textContent=simMass().toFixed(1)+" kg";
+}
+function physicsFrame(timestamp){
+  if(!gameActive) return;
+  const dt=Math.min(.018,Math.max(0,(timestamp-(simLastStamp||timestamp))/1000));simLastStamp=timestamp;
+  if(!simPaused&&dt>0){
+    const g=simGravity(),m=simMass();simElapsed+=dt;
+    if(simMode==="pendulum"){
+      const alpha=-(g/simState.L1)*Math.sin(simState.a1);simState.w1+=alpha*dt;simState.w1*=Math.pow(.999,dt*60);simState.a1+=simState.w1*dt;
+    }else if(simMode==="double"){
+      const {a1,a2,w1,w2,L1,L2}=simState;
+      const d=a1-a2,den=2*m+m- m*Math.cos(2*d);
+      const acc1=(-g*(2*m+m)*Math.sin(a1)-m*g*Math.sin(a1-2*a2)-2*Math.sin(d)*m*(w2*w2*L2+w1*w1*L1*Math.cos(d)))/(L1*den);
+      const acc2=(2*Math.sin(d)*(w1*w1*L1*(2*m)+g*(2*m)*Math.cos(a1)+w2*w2*L2*m*Math.cos(d)))/(L2*den);
+      simState.w1+=acc1*dt;simState.w2+=acc2*dt;simState.a1+=simState.w1*dt;simState.a2+=simState.w2*dt;
+    }else if(simMode==="projectile"&&simState.launched){simState.vy+=g*32*dt;simState.x+=simState.vx*32*dt;simState.y+=simState.vy*32*dt;if(simState.y>440){simState.y=440;simState.vy=-Math.abs(simState.vy)*.55;simState.vx*=.82;simState.bounces++;if(Math.abs(simState.vy)<25)simState.launched=false;}}
+    else if(simMode==="drop") {simState.vy+=g*32*dt;simState.y+=simState.vy*dt*32;if(simState.y>455-simState.r){simState.y=455-simState.r;simState.vy=-Math.abs(simState.vy)*.72;simState.vx*=.85;simState.bounces++;if(Math.abs(simState.vy)<22)simState.vy=0;}}
+    if(simMode==="projectile"||simMode==="drop"){simTrail.push({x:simState.x,y:simState.y});if(simTrail.length>180)simTrail.shift();}
+  }
+  drawPhysicsSimulation();gameAnimationFrame=requestAnimationFrame(physicsFrame);
+}
+function simLaunchBall(){if(simMode!=="projectile")return;const speed=simForce(),angle=simAngle();simState={x:105,y:430,vx:speed*Math.cos(angle),vy:-speed*Math.sin(angle),r:14,launched:true,bounces:0};simTrail=[];simElapsed=0;}
+async function openGame(){
+  if(!currentUser){showToast("Sign in to open the Physics Lab.");return;}
+  if(gameActive)return;
+  gameActive=true;simLastStamp=0;gameKeys.clear();
+  $("gameModal").style.display="flex";
+  if($("gameConnection"))$("gameConnection").textContent="Local simulation";
+  if(!$("simMode").dataset.bound){
+    $("simMode").addEventListener("change",simSetMode);$("simReset").addEventListener("click",simReset);
+    $("simPause").addEventListener("click",()=>{simPaused=!simPaused;$("simPause").textContent=simPaused?"Resume":"Pause";$("simStatus").textContent=simPaused?"Simulation paused":"Simulation running";});
+    $("simLaunch").addEventListener("click",simLaunchBall);
+    [["simGravity","gravityOut",v=>Number(v).toFixed(1)],["simMass","massOut",v=>Number(v).toFixed(1)],["simForce","forceOut",v=>String(v)],["simAngle","angleOut",v=>String(v)]].forEach(([id,out,fmt])=>$(id).addEventListener("input",e=>{$(out).textContent=fmt(e.target.value);if(id==="simMass")$("simMassReadout").textContent=Number(e.target.value).toFixed(1)+" kg";}));
+    $("simMode").dataset.bound="1";
+  }
+  simSetMode();
+  try{const chatQuery=rtdbQuery(ref(rtdb,"game/chat"),orderByChild("createdAt"),limitToLast(35));gameChatUnsubscribe=onValue(chatQuery,snapshot=>{gameChatData=snapshot.val()||{};renderGameChat();},error=>console.warn("Simulation chat listener:",error.message));}catch(e){console.warn("Simulation chat unavailable:",e.message);}
+  gameAnimationFrame=requestAnimationFrame(physicsFrame);
+}
+
 async function exitGame() {
-  if (gameActive && currentUser && rtdb) await saveGameIdleWallet(true);
   gameActive = false;
   gameKeys.clear();
   if (gameAnimationFrame) cancelAnimationFrame(gameAnimationFrame);
@@ -2031,5 +2214,6 @@ onAuthStateChanged(auth, async user => {
   handleAuthState(user);
 });
 </script>
+<script type="module" src="script.js"></script>
 </body>
 </html>
