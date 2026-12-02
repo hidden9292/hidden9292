@@ -1,0 +1,2035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Whisper Math</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0b0e14;--panel:#121722;--panel2:#191f2b;--panel3:#222b39;--border:#283142;--text:#edf1fa;--muted:#8c98aa;--accent:#818cf8;--accent2:#6366f1;--green:#4ade80;--red:#fb7185;--message-font-size:14px;--message-radius:15px;--message-max-width:80%;--sidebar-width:310px;--message-gap:18px;--app-font:Arial,Helvetica,sans-serif}
+body{font-family:var(--app-font);background:var(--bg);color:var(--text);height:100vh;overflow:hidden;transition:background .2s,color .2s}
+button,input{font-family:inherit}button{cursor:pointer;border:0;color:inherit}
+.hidden{display:none!important}
+#authScreen{position:fixed;inset:0;z-index:500;background:radial-gradient(circle at top,#202849 0,#0b0e14 55%);display:flex;align-items:center;justify-content:center;padding:20px}
+.auth-card{width:100%;max-width:410px;background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:30px;box-shadow:0 20px 70px #0008}
+.auth-logo{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+.logo-icon{width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,#818cf8,#6366f1);display:flex;align-items:center;justify-content:center;font-size:23px}
+.auth-logo h1{font-size:23px;letter-spacing:1px}.auth-logo small{color:var(--muted);font-size:11px}
+.auth-card h2{font-size:21px;margin-bottom:8px}.auth-card>p{color:var(--muted);font-size:13px;line-height:1.5;margin-bottom:20px}
+.auth-card label{display:block;color:var(--muted);font-size:12px;margin:13px 0 7px}
+.auth-card input{width:100%;padding:13px;background:var(--panel2);border:1px solid var(--border);border-radius:9px;color:white;outline:none}
+.auth-card input:focus{border-color:var(--accent)}
+.auth-primary{width:100%;padding:13px;background:var(--accent2);border-radius:9px;font-weight:bold;margin-top:18px}.auth-primary:hover{background:var(--accent)}
+.auth-switch{text-align:center;color:var(--muted);font-size:13px;margin-top:18px}.auth-switch button{background:transparent;color:#a5b4fc;font-weight:bold}
+.auth-note{color:var(--muted);font-size:11px;line-height:1.5;margin-top:16px}
+.auth-error{background:#4c1d2b;border:1px solid #87344b;color:#fecdd3;padding:10px;border-radius:8px;font-size:12px;margin-top:13px;display:none}
+.app{display:flex;height:100vh;width:100%}
+.sidebar{width:var(--sidebar-width);min-width:var(--sidebar-width);background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column}
+.logo{display:flex;align-items:center;gap:12px;padding:23px;border-bottom:1px solid var(--border)}
+.logo h1{font-size:23px;letter-spacing:1px}.logo small{color:var(--muted);font-size:11px}
+.search{margin:17px}.search input{width:100%;padding:12px 15px;border-radius:10px;background:var(--panel2);border:1px solid var(--border);color:white;outline:none}.search input:focus{border-color:var(--accent)}
+.sidebar-buttons{display:flex;gap:7px;padding:0 12px 15px}.sidebar-buttons button{flex:1;padding:10px 3px;border-radius:9px;background:var(--accent2);font-size:11px;font-weight:bold}.sidebar-buttons button:hover{background:var(--accent)}
+.section-title{display:flex;justify-content:space-between;padding:14px 19px;color:var(--muted);font-size:11px;letter-spacing:1.5px;font-weight:bold}
+.chat-list{flex:1;overflow-y:auto}.chat-item{display:flex;gap:12px;padding:14px 17px;cursor:pointer;transition:.15s}.chat-item:hover{background:var(--panel2)}.chat-item.active{background:#242c40;border-left:3px solid var(--accent)}
+.avatar{width:45px;height:45px;border-radius:50%;background:linear-gradient(135deg,#475569,#64748b);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:bold;flex-shrink:0;position:relative}.avatar.purple{background:linear-gradient(135deg,#6d5ce8,#9c7aff)}.avatar.blue{background:linear-gradient(135deg,#0ea5e9,#2563eb)}.avatar.green{background:linear-gradient(135deg,#059669,#34d399)}.avatar.orange{background:linear-gradient(135deg,#ea580c,#fb923c)}
+.chat-info{flex:1;min-width:0}.chat-info-top{display:flex;justify-content:space-between;gap:5px}.chat-name{font-size:14px;font-weight:bold}.chat-time{font-size:10px;color:var(--muted)}.chat-preview{color:var(--muted);font-size:12px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sidebar-footer{padding:15px;border-top:1px solid var(--border)}.profile{display:flex;align-items:center;gap:12px}.profile .avatar{width:38px;height:38px}.profile-info{flex:1;min-width:0}.profile-info strong{font-size:13px}.profile-info small{display:block;margin-top:4px;color:var(--green);font-size:11px}.settings-button{background:transparent;font-size:20px;color:var(--muted)}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}.chat-header{height:76px;min-height:76px;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:13px;background:var(--panel)}.header-info{flex:1;min-width:0}.header-info h2{font-size:16px}.header-info p{color:var(--muted);font-size:12px;margin-top:5px}.header-actions{display:flex;gap:8px}.header-actions button{width:38px;height:38px;border-radius:10px;background:var(--panel2);color:var(--muted);font-size:17px}.header-actions button:hover{background:var(--panel3);color:white}
+.messages{flex:1;overflow-y:auto;padding:25px;display:flex;flex-direction:column;gap:var(--message-gap);background-color:transparent;background-size:28px 28px}.date-divider{text-align:center;font-size:11px;color:var(--muted);margin:10px 0}.message{display:flex;gap:10px;max-width:var(--message-max-width);align-items:flex-end}.message.mine{align-self:flex-end;flex-direction:row-reverse}.message-avatar{width:32px;height:32px;border-radius:50%;background:#45536b;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}.message-content{min-width:0}.message-author{font-size:11px;color:var(--muted);margin-bottom:5px}.message.mine .message-author{text-align:right}.bubble{background:var(--panel2);padding:12px 15px;border-radius:var(--message-radius) var(--message-radius) var(--message-radius) 4px;font-size:var(--message-font-size);line-height:1.5;word-break:break-word;white-space:pre-wrap}.message.mine .bubble{background:var(--accent2);border-radius:var(--message-radius) var(--message-radius) 4px var(--message-radius)}.message-time{font-size:10px;color:var(--muted);margin-top:5px}.message.mine .message-time{text-align:right}.message-read-receipt{font-size:10px;color:#a5b4fc;margin-top:4px;max-width:320px;line-height:1.35}.message.mine .message-read-receipt{text-align:right}.reply-preview{background:#0003;border-left:3px solid var(--accent);padding:8px;margin-bottom:8px;border-radius:4px;font-size:11px;color:#d0d5ff}.message-actions{display:flex;gap:6px;margin-top:5px;opacity:.4}.message:hover .message-actions{opacity:1}.message-actions button{background:var(--panel3);border-radius:5px;padding:4px 7px;font-size:11px}.message-actions button:hover{background:var(--accent2)}.message-reactions{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.message-reactions button{background:#30384a;border:1px solid #46516a;color:#f4f5fb;border-radius:999px;padding:4px 8px;font-size:12px}.message-reactions button:hover{border-color:var(--accent);background:#3b4560}.message-reactions button.selected{border-color:var(--accent);background:#45406f}.message-reaction-picker{display:none;flex-wrap:wrap;gap:4px;max-width:290px;margin-top:8px;padding:9px;background:var(--panel);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px #0006}.message-reaction-picker.open{display:flex}.message-reaction-picker button{width:34px;height:34px;background:var(--panel2);border-radius:8px;font-size:20px}.message-reaction-picker button:hover{background:var(--panel3);transform:scale(1.08)}.message-reaction-picker button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+ .input-area{padding:17px 24px 22px;background:var(--panel);border-top:1px solid var(--border)}
+.typing-indicator{min-height:18px;padding:0 3px 7px;color:var(--muted);font-size:11px;font-style:italic}
+.status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:5px;vertical-align:middle}
+.group-member-list{background:var(--panel2);border:1px solid var(--border);border-radius:9px;padding:12px;margin:10px 0 14px;font-size:13px;line-height:1.8;white-space:pre-line;max-height:180px;overflow:auto}
+.modal input:disabled{opacity:.55}
+.replying-to{display:none;background:var(--panel2);padding:10px;border-radius:8px;margin-bottom:10px;font-size:12px;color:var(--muted)}.replying-to button{float:right;background:transparent;color:white}.input-box{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--border);border-radius:13px;padding:8px}.input-box input{flex:1;min-width:0;border:0;background:transparent;color:white;outline:none;padding:10px;font-size:14px}.input-button{width:38px;height:38px;background:transparent;border-radius:9px;color:var(--muted);font-size:19px}.input-button:hover{background:var(--panel3);color:white}.send-button{background:var(--accent2);width:40px;height:40px;border-radius:10px;font-size:17px}.send-button:hover{background:var(--accent)}
+.emoji-picker{display:none;position:absolute;bottom:90px;background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:12px;grid-template-columns:repeat(6,35px);gap:5px;box-shadow:0 10px 30px #0006}.emoji-picker button{background:transparent;font-size:23px;padding:5px}.emoji-picker button:hover{background:var(--panel3);border-radius:5px}.empty{text-align:center;margin:auto;color:var(--muted);max-width:400px;padding:25px}.empty h2{color:white;margin-bottom:10px}.empty p{font-size:13px;line-height:1.5}
+.modal-backdrop{display:none;position:fixed;inset:0;background:#000b;align-items:center;justify-content:center;z-index:100}.modal{background:var(--panel);border:1px solid var(--border);width:90%;max-width:400px;border-radius:18px;padding:25px}.modal h2{margin-bottom:8px}.modal p{color:var(--muted);font-size:13px;margin-bottom:18px;line-height:1.5}.modal input{width:100%;padding:13px;margin-bottom:12px;background:var(--panel2);border:1px solid var(--border);border-radius:9px;color:white;outline:none}.modal input:focus{border-color:var(--accent)}.modal-buttons{display:flex;gap:10px;margin-top:10px}.modal-buttons button{flex:1;padding:12px;border-radius:9px;background:var(--panel2)}.modal-buttons .primary{background:var(--accent2)}.generated-code{background:var(--panel2);padding:15px;border-radius:9px;text-align:center;font-size:22px;letter-spacing:4px;margin:12px 0;color:var(--accent);font-weight:bold}
+.toast{position:fixed;bottom:25px;right:25px;max-width:min(420px,90vw);background:var(--panel3);border:1px solid var(--border);padding:15px 20px;border-radius:10px;display:none;z-index:600;box-shadow:0 5px 20px #0006;font-size:13px}.mobile-back{display:none}
+@media(hover:none){.message-actions{opacity:1}}
+@media(max-width:700px){.sidebar{width:100%;min-width:0}.main{display:none}.app.chat-open .sidebar{display:none}.app.chat-open .main{display:flex}.mobile-back{display:block;background:transparent;font-size:20px}.chat-header{padding:0 12px}.messages{padding:15px}.input-area{padding:12px}.message{max-width:90%}.header-actions button{width:34px;height:34px}}
+
+.site-gate{position:fixed;inset:0;z-index:1000;background:radial-gradient(circle at top,#202849 0,#0b0e14 58%);display:flex;align-items:center;justify-content:center;padding:20px}
+.site-gate-card{width:100%;max-width:400px;background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:30px;box-shadow:0 20px 70px #0008}
+.site-gate-card h1{font-size:23px;letter-spacing:1px;margin-bottom:8px}.site-gate-card p{color:var(--muted);font-size:13px;line-height:1.6;margin-bottom:18px}
+.site-gate-card input{width:100%;padding:13px;background:var(--panel2);border:1px solid var(--border);border-radius:9px;color:white;outline:none}
+.site-gate-card button{width:100%;padding:13px;margin-top:12px;background:var(--accent2);border-radius:9px;font-weight:bold}
+.site-gate-error{display:none;margin-top:12px;color:#fecdd3;background:#4c1d2b;border:1px solid #87344b;padding:10px;border-radius:8px;font-size:12px}
+.settings-section{padding:12px 0;border-top:1px solid var(--border);margin-top:12px}
+.settings-row{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text);margin:12px 0}
+.settings-row input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent2)}
+.modal .setting-input{width:100%;padding:12px;margin:7px 0;background:var(--panel2);border:1px solid var(--border);border-radius:9px;color:white}
+.admin-code-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;background:var(--panel2);border-radius:8px;margin:7px 0;font-size:12px}
+.admin-code-row button{padding:7px 10px;background:#4c1d2b;border-radius:7px;font-size:11px}
+.admin-note{font-size:11px;color:var(--muted);line-height:1.5;margin:10px 0}
+
+/* Personal appearance controls */
+.settings-modal{max-width:650px;max-height:90vh;overflow:auto}
+.customization-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.custom-field{display:flex;flex-direction:column;gap:7px;min-width:0;color:var(--muted);font-size:12px}
+.custom-field select,.custom-field input[type="color"]{width:100%;min-height:40px;padding:8px;background:var(--panel2);border:1px solid var(--border);border-radius:9px;color:var(--text)}
+.custom-field input[type="range"]{width:100%;accent-color:var(--accent2)}
+.custom-field output{color:var(--text);font-weight:bold}
+.custom-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;margin-top:12px}
+.custom-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.custom-actions button{background:var(--panel2);padding:10px 12px;border-radius:9px}
+.custom-preview{border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--panel2);margin-top:12px}
+.custom-preview .preview-bubble{display:inline-block;padding:9px 12px;border-radius:var(--message-radius);background:var(--accent2);color:#fff;font-size:var(--message-font-size);max-width:100%}
+body.wallpaper-gradient .messages{background-image:radial-gradient(ellipse at top left,color-mix(in srgb,var(--accent2) 15%,transparent),transparent 55%)}
+body.wallpaper-dots .messages{background-image:radial-gradient(color-mix(in srgb,var(--muted) 22%,transparent) 1px,transparent 1px)}
+body.wallpaper-grid .messages{background-image:linear-gradient(color-mix(in srgb,var(--muted) 12%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--muted) 12%,transparent) 1px,transparent 1px)}
+body.wallpaper-lines .messages{background-image:repeating-linear-gradient(135deg,transparent 0 18px,color-mix(in srgb,var(--muted) 8%,transparent) 19px 20px)}
+body.compact-mode .chat-item{padding-top:8px;padding-bottom:8px}
+body.compact-mode .messages{gap:9px;padding-top:16px;padding-bottom:16px}
+body.compact-mode .bubble{padding:8px 11px}
+body.hide-message-avatars .message-avatar{display:none}
+body.square-avatars .avatar,body.square-avatars .message-avatar{border-radius:12px}
+body.hide-message-times .message-time{display:none}
+body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+body.theme-light .message-avatar{background:#cbd5e1;color:#1e293b}
+body.theme-light .message-reactions button{background:#e8edf5;border-color:#cbd5e1;color:#253047}
+body.theme-light .reply-preview{color:#39435c;background:#e9edf7}
+body.theme-light .message-reaction-picker{box-shadow:0 8px 24px #0002}
+@media(max-width:520px){.customization-grid,.custom-checks{grid-template-columns:1fr}.settings-modal{max-height:94vh;padding:18px}}
+
+
+/* Announcements and multiplayer platformer */
+.sidebar-extra-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:0 12px 14px}
+.sidebar-extra-actions button{padding:10px 6px;border-radius:9px;background:var(--panel3);border:1px solid var(--border);font-size:11px;font-weight:bold}
+.sidebar-extra-actions button:hover{border-color:var(--accent);background:var(--panel2)}
+.announcement-banner{display:none;align-items:center;gap:12px;padding:12px 18px;background:linear-gradient(90deg,#373064,#24253d);border-bottom:1px solid #6960b8;color:#fff}
+.announcement-banner.show{display:flex}
+.announcement-banner .announcement-banner-copy{flex:1;min-width:0}
+.announcement-banner strong{display:block;font-size:13px;margin-bottom:3px}
+.announcement-banner span{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.announcement-banner button{background:#ffffff18;border-radius:7px;padding:6px 9px}
+.announcement-list{max-height:55vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.announcement-card{padding:12px;background:var(--panel2);border:1px solid var(--border);border-radius:10px}
+.announcement-card strong{display:block;margin-bottom:5px}
+.announcement-card p{font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text)}
+.announcement-card small{display:block;color:var(--muted);font-size:10px;margin-top:7px}
+.announcement-compose textarea{width:100%;min-height:88px;resize:vertical;padding:12px;border-radius:9px;background:var(--panel2);border:1px solid var(--border);color:var(--text);font:inherit;margin-top:8px}
+.game-backdrop{display:none;position:fixed;inset:0;z-index:600;background:#05070cf2;align-items:center;justify-content:center;padding:14px}
+.game-window{width:min(1400px,100%);height:min(900px,96vh);background:var(--panel);border:1px solid var(--border);border-radius:16px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 25px 90px #000b}
+.game-topbar{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--border);background:var(--panel2)}
+.game-topbar-copy{flex:1;min-width:0}.game-topbar h2{font-size:17px}.game-topbar p{font-size:11px;color:var(--muted);margin-top:4px}
+.game-close{width:36px;height:36px;border-radius:9px;background:var(--panel3);font-size:18px}
+.game-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:0;min-height:0;flex:1}
+.game-main{padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
+.game-hud{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+.game-hud strong{color:var(--text)}
+#platformerCanvas{display:block;width:100%;height:auto;max-height:calc(100% - 95px);aspect-ratio:16/9;background:#090b20;border:1px solid #765cff;border-radius:12px;box-shadow:0 0 14px #7c3aed66, inset 0 0 26px #00e5ff18;image-rendering:pixelated;touch-action:none}
+.game-help{font-size:11px;color:var(--muted);line-height:1.4}
+.game-touch-controls{display:none;gap:10px;justify-content:center;align-items:center}
+.game-touch-controls button{min-width:56px;height:46px;border-radius:10px;background:var(--panel3);border:1px solid var(--border);font-size:18px;touch-action:none;user-select:none}
+.game-touch-controls button:active{background:var(--accent2)}
+.game-sidebar{border-left:1px solid var(--border);display:flex;flex-direction:column;min-height:0;background:var(--panel2)}
+.game-side-section{padding:13px;border-bottom:1px solid var(--border);min-height:0}
+.game-side-section h3{font-size:13px;margin-bottom:9px}
+#gameLeaderboard{display:flex;flex-direction:column;gap:6px;max-height:210px;overflow:auto}
+.game-leader-row{display:flex;align-items:center;gap:8px;font-size:12px;padding:6px 8px;background:var(--panel);border-radius:7px}
+.game-leader-row .rank{color:var(--muted);width:20px}.game-leader-row strong{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.game-leader-row span:last-child{color:#fbbf24;font-weight:bold}
+.game-chat-section{flex:1;display:flex;flex-direction:column;overflow:hidden}
+#gameChatList{display:flex;flex-direction:column;gap:8px;overflow:auto;flex:1;min-height:80px;padding-right:3px}
+.game-chat-message{font-size:12px;line-height:1.4;overflow-wrap:anywhere}.game-chat-message strong{color:#a5b4fc;margin-right:5px}.game-chat-message time{font-size:9px;color:var(--muted);margin-left:5px}
+#gameChatForm{display:flex;gap:6px;margin-top:10px}
+#gameChatInput{min-width:0;flex:1;padding:10px;background:var(--panel);border:1px solid var(--border);border-radius:8px;color:var(--text);outline:none}
+#gameChatForm button{padding:0 12px;border-radius:8px;background:var(--accent2)}
+ .game-side-note{color:var(--muted);font-size:10px;line-height:1.4;margin-top:8px}
+.game-idle-section{background:linear-gradient(135deg,#15112d,#111c32);border-bottom:1px solid #5942a8}
+.game-idle-balance{font-size:18px;font-weight:800;color:#fff;margin:3px 0;text-shadow:0 0 10px #00eaff}
+.game-idle-rate{font-size:11px;color:#9be7ff;margin-bottom:9px}
+#gameUpgradeButton{width:100%;padding:9px 10px;border-radius:8px;border:1px solid #9a5cff;background:linear-gradient(90deg,#5422a8,#086a91);color:#fff;font-weight:700;font-size:11px;box-shadow:0 0 12px #7c3aed55}
+#gameUpgradeButton:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.game-idle-note{font-size:10px;color:#c4b5fd;margin-top:6px;line-height:1.35}
+@media(max-width:850px){.game-layout{grid-template-columns:1fr;grid-template-rows:minmax(250px,1fr) auto;overflow:auto}.game-sidebar{border-left:0;border-top:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr}.game-sidebar .game-side-section:first-child{border-right:1px solid var(--border)}.game-chat-section{grid-column:1/-1;min-height:230px}#gameLeaderboard{max-height:150px}.game-window{height:96vh}.game-touch-controls{display:flex}.game-help{display:none}}
+@media(max-width:520px){.game-backdrop{padding:0}.game-window{height:100vh;width:100%;border-radius:0}.game-main{padding:9px}.game-sidebar{grid-template-columns:1fr}.game-sidebar .game-side-section:first-child{border-right:0;border-bottom:1px solid var(--border)}#gameLeaderboard{max-height:100px}.game-chat-section{min-height:220px}.sidebar-extra-actions{grid-template-columns:1fr 1fr}}
+
+</style>
+</head>
+<body>
+<div class="site-gate" id="siteGate">
+  <div class="site-gate-card">
+    <h1>WHISPER MATH</h1>
+    <p>Enter the current site access code to continue.</p>
+    <form id="siteGateForm" onsubmit="event.preventDefault(); window.dispatchEvent(new Event('whisper-site-gate-submit'));">
+      <input id="siteGateCode" maxlength="32" autocomplete="off" placeholder="Access code" aria-label="Access code">
+      <button type="submit" id="siteGateSubmit">Continue</button>
+    </form>
+    <div class="site-gate-error" id="siteGateError"></div>
+    <noscript><p style="color:#ff9b9b">JavaScript must be enabled to verify the access code.</p></noscript>
+  </div>
+</div>
+
+<div id="authScreen">
+  <div class="auth-card">
+    <div class="auth-logo"><div class="logo-icon">💬</div><div><h1>WHISPER MATH</h1><small>MEMBERS ACCESS</small></div></div>
+    <h2 id="authTitle">Welcome back</h2>
+    <p id="authDescription">Sign in with your Whisper Math username and password.</p>
+    <form id="authForm">
+      <label for="authUsername">Username</label>
+      <input id="authUsername" maxlength="20" autocomplete="username" placeholder="e.g. skywalker" required>
+      <label for="authPassword">Password</label>
+      <input id="authPassword" type="password" minlength="8" autocomplete="current-password" placeholder="At least 8 characters" required>
+      <button class="auth-primary" id="authSubmit" type="submit">Sign in</button>
+    </form>
+    <div class="auth-error" id="authError"></div>
+    <div class="auth-switch"><span id="authSwitchText">New to Whisper Math?</span> <button id="authSwitchButton" type="button">Create an account</button></div>
+    <div class="auth-note">Usernames must be 3–20 characters using letters, numbers, or underscores. No email address is required. Because accounts use no email, email-based password recovery is unavailable. Keep your password somewhere safe and never reuse a password from another site.</div>
+  </div>
+</div>
+
+<div class="app hidden" id="app">
+  <aside class="sidebar">
+    <div class="logo"><div class="logo-icon">💬</div><div><h1>WHISPER MATH</h1><small>MEMBERS AREA</small></div></div>
+    <div class="search"><input id="searchInput" placeholder="🔍 Search conversations..."></div>
+    <div class="sidebar-buttons">
+      <button onclick="openModal('newChatModal')">＋ New Chat</button>
+      <button onclick="openModal('groupModal')">＋ Group</button>
+      <button onclick="openModal('joinModal')">Join</button>
+    </div>
+    <div class="sidebar-extra-actions">
+      <button type="button" onclick="openAnnouncements()">📢 Announcements</button>
+      <button type="button" onclick="openGame()">🎮 Shared World</button>
+    </div>
+    <div class="section-title"><span>CONVERSATIONS</span><span id="chatCount">0</span></div>
+    <div class="chat-list" id="chatList"></div>
+    <div class="sidebar-footer"><div class="profile"><div class="avatar purple" id="profileAvatar">U</div><div class="profile-info"><strong id="currentUsername">You</strong><small id="currentStatus">● Signed in</small></div><button class="settings-button" onclick="openSettings()" title="Settings">⚙</button><button class="settings-button hidden" id="adminPortalButton" onclick="openAdminPortal()" title="Admin portal">⌘</button><button class="settings-button" onclick="signOutUser()" title="Sign out">⇥</button></div></div>
+  </aside>
+
+  <main class="main">
+    <div class="announcement-banner" id="announcementBanner">
+      <div class="announcement-banner-copy"><strong id="announcementBannerTitle">Announcement</strong><span id="announcementBannerText"></span></div>
+      <button type="button" onclick="dismissAnnouncementBanner()" aria-label="Dismiss announcement">✕</button>
+    </div>
+    <div class="chat-header">
+      <button class="mobile-back" onclick="goBack()">←</button>
+      <div class="avatar purple" id="headerAvatar">W</div>
+      <div class="header-info"><h2 id="headerName">Whisper Math</h2><p id="headerStatus">Choose a conversation</p></div>
+      <div class="header-actions">
+        <button title="Information" onclick="showGroupInfo()">ⓘ</button>
+      </div>
+    </div>
+    <div class="messages" id="messages"><div class="empty"><h2>Welcome to Whisper Math</h2><p>Start a private conversation or create a group. Your messages will sync through Firebase.</p></div></div>
+    <div class="input-area">
+      <div class="typing-indicator" id="typingIndicator" aria-live="polite"></div>
+      <div class="replying-to" id="replyBox">Replying to: <span id="replyText"></span><button onclick="cancelReply()">✕</button></div>
+      <div class="input-box">
+        <button class="input-button" onclick="toggleEmoji()" title="Emojis">😊</button>
+        <input id="messageInput" placeholder="Write a message..." autocomplete="off">
+        <button class="send-button" onclick="sendMessage()">➤</button>
+      </div>
+      <div class="emoji-picker" id="emojiPicker"></div>
+    </div>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="newChatModal"><div class="modal"><h2>New conversation</h2><p>Enter the exact Whisper Math username of the person you want to message.</p><input id="newChatUsername" maxlength="20" placeholder="Username"><div class="modal-buttons"><button onclick="closeModal('newChatModal')">Cancel</button><button class="primary" onclick="createPrivateChat()">Start chat</button></div></div></div>
+<div class="modal-backdrop" id="groupModal"><div class="modal"><h2>Create a group</h2><p>Create a group and share its private join code with people you trust.</p><input id="groupName" maxlength="40" placeholder="Group name"><div class="modal-buttons"><button onclick="closeModal('groupModal')">Cancel</button><button class="primary" onclick="createGroup()">Create group</button></div></div></div>
+<div class="modal-backdrop" id="joinModal"><div class="modal"><h2>Join a group</h2><p>Enter the group join code shared with you.</p><input id="joinCode" maxlength="12" placeholder="Enter join code"><div class="modal-buttons"><button onclick="closeModal('joinModal')">Cancel</button><button class="primary" onclick="joinGroup()">Join group</button></div></div></div>
+<div class="modal-backdrop" id="codeModal"><div class="modal"><h2>Group created!</h2><p>Share this join code privately with the people you want to invite.</p><div class="generated-code" id="generatedCode"></div><div class="modal-buttons"><button onclick="copyCode()">📋 Copy code</button><button class="primary" onclick="closeModal('codeModal')">Done</button></div></div></div>
+<div class="modal-backdrop" id="groupInfoModal"><div class="modal"><h2 id="groupInfoTitle">Group information</h2><p id="groupInfoSummary">Group details</p><div class="group-member-list" id="groupMembers"></div><div id="groupOwnerControls"><input id="renameGroupInput" maxlength="40" placeholder="New group name"><div class="modal-buttons"><button onclick="closeModal('groupInfoModal')">Close</button><button class="primary" onclick="renameGroup()">Rename group</button></div></div><div class="modal-buttons" id="groupInfoButtons"><button onclick="copyCurrentGroupCode()">📋 Copy invite code</button><button onclick="leaveGroup()">Leave group</button></div><div class="modal-buttons" id="privateInfoButtons"><button class="primary" onclick="closeModal('groupInfoModal')">Close</button></div></div></div>
+
+<div class="modal-backdrop" id="settingsModal"><div class="modal settings-modal">
+  <h2>Settings & customization</h2><p>Personalize how Whisper Math looks on this device. Appearance settings are saved locally to this browser and do not change other members' screens.</p>
+  <div class="settings-section">
+    <strong>Notifications</strong>
+    <label class="settings-row"><input type="checkbox" id="notificationsToggle"> Enable browser notifications on this device</label>
+    <div class="admin-note">Turning this off stops Whisper Math from showing browser notifications on this device. It does not change the browser's site permission.</div>
+  </div>
+  <div class="settings-section">
+    <strong>Appearance and layout</strong>
+    <div class="customization-grid">
+      <label class="custom-field">Theme preset
+        <select id="customTheme">
+          <option value="midnight">Midnight</option>
+          <option value="lavender">Lavender</option>
+          <option value="ocean">Deep ocean</option>
+          <option value="forest">Forest</option>
+          <option value="rose">Rose</option>
+          <option value="slate">Slate</option>
+          <option value="light">Light</option>
+        </select>
+      </label>
+      <label class="custom-field">Accent color
+        <input type="color" id="customAccent" value="#6366f1">
+      </label>
+      <label class="custom-field">Font
+        <select id="customFont">
+          <option value="arial">Arial</option>
+          <option value="system">System default</option>
+          <option value="verdana">Verdana</option>
+          <option value="trebuchet">Trebuchet</option>
+          <option value="georgia">Georgia</option>
+          <option value="mono">Monospace</option>
+        </select>
+      </label>
+      <label class="custom-field">Chat background
+        <select id="customWallpaper">
+          <option value="plain">Plain</option>
+          <option value="gradient">Soft gradient</option>
+          <option value="dots">Dots</option>
+          <option value="grid">Grid</option>
+          <option value="lines">Diagonal lines</option>
+        </select>
+      </label>
+      <label class="custom-field">Message text size · <output id="customFontSizeValue">14 px</output>
+        <input type="range" id="customFontSize" min="12" max="20" step="1" value="14">
+      </label>
+      <label class="custom-field">Bubble roundness · <output id="customRadiusValue">15 px</output>
+        <input type="range" id="customRadius" min="4" max="28" step="1" value="15">
+      </label>
+      <label class="custom-field">Message width · <output id="customWidthValue">80%</output>
+        <input type="range" id="customWidth" min="60" max="100" step="5" value="80">
+      </label>
+      <label class="custom-field">Sidebar width · <output id="customSidebarValue">310 px</output>
+        <input type="range" id="customSidebar" min="250" max="420" step="10" value="310">
+      </label>
+    </div>
+    <div class="custom-checks">
+      <label class="settings-row"><input type="checkbox" id="customCompact"> Compact layout</label>
+      <label class="settings-row"><input type="checkbox" id="customAvatars" checked> Show message avatars</label>
+      <label class="settings-row"><input type="checkbox" id="customTimes" checked> Show message timestamps</label>
+      <label class="settings-row"><input type="checkbox" id="customMotion" checked> Enable animations</label>
+      <label class="settings-row"><input type="checkbox" id="customSquareAvatars"> Rounded-square avatars</label>
+    </div>
+    <div class="custom-preview"><div class="admin-note">Live preview</div><div class="preview-bubble">This is how your messages will look.</div></div>
+    <div class="custom-actions">
+      <button type="button" id="resetCustomizationButton">Reset appearance</button>
+      <button type="button" id="copyCustomizationButton">Copy settings backup</button>
+      <button type="button" id="importCustomizationButton">Import settings backup</button>
+    </div>
+    <div class="admin-note">These options are saved on this browser only. Other devices and other users keep their own preferences.</div>
+  </div>
+  <div class="settings-section">
+    <strong>Change password</strong>
+    <input class="setting-input" id="currentPasswordInput" type="password" autocomplete="current-password" placeholder="Current password">
+    <input class="setting-input" id="newPasswordInput" type="password" autocomplete="new-password" placeholder="New password (at least 8 characters)">
+    <input class="setting-input" id="confirmPasswordInput" type="password" autocomplete="new-password" placeholder="Confirm new password">
+    <div class="modal-buttons"><button onclick="closeModal('settingsModal')">Close</button><button class="primary" onclick="changeAccountPassword()">Update password</button></div>
+  </div>
+</div></div>
+
+<div class="modal-backdrop" id="adminModal"><div class="modal" style="max-width:480px;max-height:85vh;overflow:auto">
+  <h2>Admin portal</h2><p>Manage the site-wide invitation codes. Keep codes private and use long codes.</p>
+  <div class="settings-section">
+    <strong>Replace the site access code</strong>
+    <input class="setting-input" id="newSiteCodeInput" maxlength="32" placeholder="New code (10–32 letters, numbers, or hyphens)">
+    <div class="modal-buttons"><button onclick="closeModal('adminModal')">Close</button><button class="primary" onclick="createSiteAccessCode()">Replace code</button></div>
+    <div class="admin-note">Replacing the code turns off all previous codes. Members must enter the new code the next time they open the site. The initial access code is <strong>hidden</strong>.</div>
+  </div>
+  <div class="settings-section"><strong>Access codes</strong><div id="adminCodeList" class="admin-note">Loading codes…</div></div>
+  <div class="settings-section announcement-compose">
+    <strong>Send an announcement to everyone</strong>
+    <input class="setting-input" id="announcementTitleInput" maxlength="70" placeholder="Announcement title">
+    <textarea id="announcementTextInput" maxlength="600" placeholder="Write an announcement (up to 600 characters)…"></textarea>
+    <div class="modal-buttons"><button class="primary" onclick="publishAnnouncement()">Publish announcement</button></div>
+    <div class="admin-note">All signed-in users can read announcements. Only the configured hidden administrator can publish them.</div>
+  </div>
+</div></div>
+
+<div class="modal-backdrop" id="announcementsModal"><div class="modal" style="max-width:560px;max-height:85vh;overflow:auto"><h2>Announcements</h2><p>Updates published by the Whisper Math administrator.</p><div class="announcement-list" id="announcementList"><div class="admin-note">Loading announcements…</div></div><div class="modal-buttons"><button class="primary" onclick="closeModal('announcementsModal')">Close</button></div></div></div>
+
+<div class="game-backdrop" id="gameModal" aria-label="Shared platformer game">
+  <div class="game-window">
+    <div class="game-topbar"><div class="game-topbar-copy"><h2>RGB Neon World · Idle Platformer</h2><p>Shared multiplayer map · Rainbow platforms · Collect stars · Build your idle reactor</p></div><button class="game-close" type="button" onclick="exitGame()" title="Exit game">✕</button></div>
+    <div class="game-layout">
+      <div class="game-main">
+        <div class="game-hud"><span><strong id="gameScore">Stars collected: 0</strong></span><span id="gameOnline">Players online: 0</span><span id="gameIdleHud">Idle stars: 0</span><span id="gameConnection">Connecting…</span></div>
+        <canvas id="platformerCanvas" width="960" height="540" aria-label="Platformer game world"></canvas>
+        <div class="game-help">Move: A / D or ← / → · Jump: W / ↑ / Space · Collect neon stars, buy reactor upgrades, and earn idle stars while you're away. Everyone uses the same world coordinates.</div>
+        <div class="game-touch-controls"><button type="button" data-game-key="ArrowLeft">◀</button><button type="button" data-game-key="Space">⬆ Jump</button><button type="button" data-game-key="ArrowRight">▶</button></div>
+      </div>
+      <aside class="game-sidebar">
+        <section class="game-side-section"><h3>🏆 Leaderboard</h3><div id="gameLeaderboard"><div class="game-side-note">Loading scores…</div></div><p class="game-side-note">Scores are stored on the free client-side setup and are not cheat-proof.</p></section>
+        <section class="game-side-section game-idle-section"><h3>⚡ RGB Idle Reactor</h3><div class="game-idle-balance" id="gameIdleBalance">0.0 ★</div><div class="game-idle-rate" id="gameIdleRate">0.2 stars / minute</div><button id="gameUpgradeButton" type="button" onclick="buyIdleUpgrade()">Upgrade reactor · 25 ★</button><div class="game-idle-note" id="gameIdleLevel">Reactor level 0 · Up to 8 hours of offline earnings</div></section>
+        <section class="game-side-section game-chat-section"><h3>💬 Game chat</h3><div id="gameChatList" aria-live="polite"><div class="game-side-note">Joining game chat…</div></div><form id="gameChatForm"><input id="gameChatInput" maxlength="180" autocomplete="off" placeholder="Say something…"><button type="submit">Send</button></form><p class="game-side-note">Keep chat friendly. Don't share personal information.</p></section>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, EmailAuthProvider, reauthenticateWithCredential, updatePassword } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, deleteField, arrayUnion, serverTimestamp, query, where, onSnapshot, orderBy, limit } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { getDatabase, ref, push, set, get as rtdbGet, remove, onValue, onDisconnect, query as rtdbQuery, orderByChild, limitToLast, serverTimestamp as rtdbServerTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCp3j9EjAL8nGvLbiKqJPW3311w3DeIrxs",
+  authDomain: "hidden-937e5.firebaseapp.com",
+  projectId: "hidden-937e5",
+  storageBucket: "hidden-937e5.firebasestorage.app",
+  messagingSenderId: "65226741080",
+  appId: "1:65226741080:web:5fa85b7f2476cbecbd012d"
+};
+
+const firebaseApp = initializeApp(firebaseConfig);
+const auth = getAuth(firebaseApp);
+const db = getFirestore(firebaseApp);
+// After creating Realtime Database, replace this placeholder with the exact URL shown in Firebase.
+// Example formats are https://PROJECT-default-rtdb.firebaseio.com or https://PROJECT.REGION.firebasedatabase.app
+const REALTIME_DATABASE_URL = "https://hidden-937e5-default-rtdb.firebaseio.com/";
+const rtdb = REALTIME_DATABASE_URL.startsWith("https://") ? getDatabase(firebaseApp, REALTIME_DATABASE_URL) : null;
+const INTERNAL_EMAIL_DOMAIN = "@users.whisper.invalid";
+// Replace this placeholder with the Firebase Authentication UID of the account named "hidden".
+const ADMIN_UID = "s21NkBldYCdmKHIlBJMR5uh9RVQ2";
+const NOTIFICATIONS_STORAGE_KEY = "whisperMathNotificationsEnabled";
+let siteGatePassed = sessionStorage.getItem("whisperMathAccessPassed") === "yes";
+let pendingAuthUser = undefined;
+
+let currentUser = null;
+let username = "";
+let chats = [];
+let currentChat = null;
+let currentMessages = [];
+let replyingTo = null;
+let chatsUnsubscribe = null;
+let messagesUnsubscribe = null;
+let authMode = "login";
+let generatedJoinCode = "";
+let typingUnsubscribe = null;
+let typingActiveChatId = null;
+let typingStopTimer = null;
+let typingHeartbeatTimer = null;
+let typingExpiryTimer = null;
+let typingEntries = [];
+let presenceConnectionUnsubscribe = null;
+let myPresenceConnections = [];
+let presenceUnsubscribers = [];
+let chatPresence = new Map();
+let initialChatsSnapshot = true;
+let seenLastMessageIds = new Map();
+const pendingReadReceipts = new Set();
+let announcementsUnsubscribe = null;
+let announcementsInitialized = false;
+let announcementIds = new Set();
+let announcementsCache = [];
+let gameActive = false;
+let gameAnimationFrame = null;
+let gameSyncInterval = null;
+let gamePlayersUnsubscribe = null;
+let gameLeaderboardUnsubscribe = null;
+let gameChatUnsubscribe = null;
+let gamePlayerDisconnectRef = null;
+let gameRemotePlayers = {};
+let gameLeaderboardData = {};
+let gameChatData = {};
+let gameKeys = new Set();
+let gamePlayer = null;
+let gameLastSync = 0;
+let gameWriteBusy = false;
+let gameLastLeaderboardScore = -1;
+let gameCoinCooldowns = new Map();
+let gameLastFrameTime = 0;
+let gameLastJumpDown = false;
+let gameIdleWallet = {stars:0, generatorLevel:0, lastClaimAt:0};
+let gameLastIdleSave = 0;
+let gameIdleSaveBusy = false;
+
+const $ = (id) => document.getElementById(id);
+const normalizeUsername = (value) => value.trim().toLowerCase();
+const usernameIsValid = (value) => /^[a-z0-9_]{3,20}$/.test(value);
+const internalEmail = (value) => normalizeUsername(value) + INTERNAL_EMAIL_DOMAIN;
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[ch]));
+}
+function timestampDate(value) {
+  if (!value) return null;
+  if (typeof value.toDate === "function") return value.toDate();
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+function formatTime(value) {
+  const date = timestampDate(value);
+  return date ? date.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}) : "";
+}
+function formatReadReceiptTime(value) {
+  const date = timestampDate(value);
+  return date ? date.toLocaleString([], {month:"short", day:"numeric", hour:"numeric", minute:"2-digit"}) : "";
+}
+function readReceiptText(message) {
+  if (!currentUser || message.senderUid !== currentUser.uid || !currentChat) return "";
+  const members = currentChat.members || [];
+  const readers = Object.entries(message.readBy || {})
+    .filter(([uid, readAt]) => uid !== message.senderUid && members.includes(uid) && timestampDate(readAt))
+    .sort((a, b) => timestampDate(a[1]).getTime() - timestampDate(b[1]).getTime());
+  if (!readers.length) return "";
+  if (currentChat.type !== "group") {
+    const [readerUid, readAt] = readers[readers.length - 1];
+    const readerName = currentChat.memberNames?.[readerUid] || "Recipient";
+    return `Seen by ${readerName} · ${formatReadReceiptTime(readAt)}`;
+  }
+  return "Seen by " + readers.map(([uid, readAt]) => `${currentChat.memberNames?.[uid] || "Member"} (${formatReadReceiptTime(readAt)})`).join(", ");
+}
+async function markMessagesRead(messageDocs, chatId) {
+  const readerUid = currentUser?.uid;
+  if (!readerUid || currentChat?.id !== chatId) return;
+  const updates = [];
+  for (const messageDoc of messageDocs) {
+    const message = messageDoc.data();
+    if (message.senderUid === readerUid || message.readBy?.[readerUid]) continue;
+    const pendingKey = `${chatId}/${messageDoc.id}/${readerUid}`;
+    if (pendingReadReceipts.has(pendingKey)) continue;
+    pendingReadReceipts.add(pendingKey);
+    updates.push((async () => {
+      try {
+        await updateDoc(doc(db, "chats", chatId, "messages", messageDoc.id), {
+          [`readBy.${readerUid}`]: serverTimestamp()
+        });
+      } catch (error) {
+        console.warn("Read receipt could not be saved:", error.message);
+      } finally {
+        pendingReadReceipts.delete(pendingKey);
+      }
+    })());
+  }
+  await Promise.all(updates);
+}
+function latestMessagePreview(message) {
+  if (!message) return "No messages yet";
+  return message.text || "Message";
+}
+function showToast(message) {
+  const toast = $("toast");
+  toast.textContent = message;
+  toast.style.display = "block";
+  clearTimeout(showToast.timer);
+  showToast.timer = setTimeout(() => { toast.style.display = "none"; }, 3500);
+}
+async function sha256Hex(value) {
+  const bytes = new TextEncoder().encode(value);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function siteAccessIsRequired() {
+  // Site access is always protected. There is no fail-open default if a settings
+  // document is missing or a database lookup has not been configured.
+  return true;
+}
+
+async function validateSiteAccessCode(code) {
+  const required = await siteAccessIsRequired();
+  if (!required) return {valid:true, codeHash:""};
+  const normalized = String(code || "").trim().toUpperCase();
+  if (!normalized) return {valid:false, codeHash:""};
+  const hash = await sha256Hex(normalized);
+  const codeSnapshot = await getDoc(doc(db, "siteAccessCodes", hash));
+  return {valid:codeSnapshot.exists() && codeSnapshot.data().active === true, codeHash:hash};
+}
+
+async function submitSiteGate() {
+  const button = $("siteGateSubmit");
+  const code = $("siteGateCode").value.trim();
+  button.disabled = true;
+  button.textContent = "Checking…";
+  $("siteGateError").style.display = "none";
+  try {
+    const access = await validateSiteAccessCode(code);
+    if (!access.valid) throw new Error("That access code is not valid or has been turned off.");
+    siteGatePassed = true;
+    sessionStorage.setItem("whisperMathAccessPassed", "yes");
+    if (access.codeHash) sessionStorage.setItem("whisperMathAccessCodeHash", access.codeHash);
+    else sessionStorage.removeItem("whisperMathAccessCodeHash");
+    $("siteGate").classList.add("hidden");
+    $("siteGateCode").value = "";
+    if (pendingAuthUser !== undefined) {
+      const user = pendingAuthUser;
+      pendingAuthUser = undefined;
+      await handleAuthState(user);
+    } else if (!auth.currentUser) {
+      $("authScreen").classList.remove("hidden");
+    }
+  } catch (error) {
+    $("siteGateError").textContent = error.message || "Couldn't verify the access code.";
+    $("siteGateError").style.display = "block";
+  } finally {
+    button.disabled = false;
+    button.textContent = "Continue";
+  }
+}
+
+function showAuthError(message) {
+  const box = $("authError");
+  box.textContent = message;
+  box.style.display = "block";
+}
+function friendlyAuthError(error) {
+  const code = error?.code || "";
+  if (code.includes("email-already-in-use")) return "That username is already taken. Try another one.";
+  if (code.includes("invalid-credential") || code.includes("wrong-password") || code.includes("user-not-found")) return "Username or password is incorrect.";
+  if (code.includes("weak-password")) return "Choose a stronger password with at least 8 characters.";
+  if (code.includes("network-request-failed")) return "Network error. Check your internet connection and try again.";
+  if (code.includes("operation-not-allowed")) return "Email/Password sign-in is not enabled in Firebase Authentication yet.";
+  return error?.message || "Something went wrong. Please try again.";
+}
+
+function switchAuthMode() {
+  authMode = authMode === "login" ? "register" : "login";
+  $("authTitle").textContent = authMode === "login" ? "Welcome back" : "Create your account";
+  $("authDescription").textContent = authMode === "login" ? "Sign in with your Whisper Math username and password." : "Choose a unique username and a password for Whisper Math.";
+  $("authSubmit").textContent = authMode === "login" ? "Sign in" : "Create account";
+  $("authSwitchText").textContent = authMode === "login" ? "New to Whisper Math?" : "Already have an account?";
+  $("authSwitchButton").textContent = authMode === "login" ? "Create an account" : "Sign in instead";
+  $("authPassword").setAttribute("autocomplete", authMode === "login" ? "current-password" : "new-password");
+  $("authError").style.display = "none";
+}
+
+async function submitAuth(event) {
+  event.preventDefault();
+  $("authError").style.display = "none";
+  const name = normalizeUsername($("authUsername").value);
+  const password = $("authPassword").value;
+  if (!usernameIsValid(name)) {
+    showAuthError("Use 3–20 characters: lowercase letters, numbers, or underscores.");
+    return;
+  }
+  if (password.length < 8) {
+    showAuthError("Your password must be at least 8 characters long.");
+    return;
+  }
+  const submit = $("authSubmit");
+  submit.disabled = true;
+  submit.textContent = authMode === "login" ? "Signing in..." : "Creating account...";
+  try {
+    if (authMode === "register") {
+      await createUserWithEmailAndPassword(auth, internalEmail(name), password);
+    } else {
+      await signInWithEmailAndPassword(auth, internalEmail(name), password);
+    }
+  } catch (error) {
+    showAuthError(friendlyAuthError(error));
+    submit.disabled = false;
+    submit.textContent = authMode === "login" ? "Sign in" : "Create account";
+  }
+}
+
+async function ensureApprovedUser(user) {
+  const approvalRef = doc(db, "approvedUsers", user.uid);
+  const existing = await getDoc(approvalRef);
+  const required = await siteAccessIsRequired();
+  const codeHash = sessionStorage.getItem("whisperMathAccessCodeHash") || "";
+  if (required && !codeHash) {
+    throw new Error("Enter a valid site access code before signing in.");
+  }
+  if (existing.exists()) {
+    // Existing accounts can be linked to the newly entered code after an admin replaces it.
+    if (required && existing.data().codeHash !== codeHash) {
+      await updateDoc(approvalRef, {codeHash});
+    }
+    return;
+  }
+  const approvalData = {approvedAt:serverTimestamp()};
+  if (required) approvalData.codeHash = codeHash;
+  await setDoc(approvalRef, approvalData);
+}
+
+async function ensureUsernameRecord(user) {
+  const email = user.email || "";
+  if (!email.endsWith(INTERNAL_EMAIL_DOMAIN)) throw new Error("This account is not configured as a Whisper Math username account.");
+  const name = email.slice(0, -INTERNAL_EMAIL_DOMAIN.length);
+  if (!usernameIsValid(name)) throw new Error("The username on this account is not valid.");
+  const usernameRef = doc(db, "usernames", name);
+  const existing = await getDoc(usernameRef);
+  if (existing.exists()) {
+    if (existing.data().uid !== user.uid) throw new Error("Username record mismatch. Contact the app administrator.");
+  } else {
+    await setDoc(usernameRef, {uid:user.uid, username:name, usernameLower:name, createdAt:serverTimestamp()});
+  }
+  return name;
+}
+
+function stopRealtimeListeners() {
+  if (announcementsUnsubscribe) announcementsUnsubscribe();
+  announcementsUnsubscribe = null;
+  announcementsInitialized = false;
+  if (gameActive) exitGame();
+  if (chatsUnsubscribe) chatsUnsubscribe();
+  if (messagesUnsubscribe) messagesUnsubscribe();
+  if (typingUnsubscribe) typingUnsubscribe();
+  if (presenceConnectionUnsubscribe) presenceConnectionUnsubscribe();
+  presenceConnectionUnsubscribe = null;
+  chatsUnsubscribe = null;
+  messagesUnsubscribe = null;
+  typingUnsubscribe = null;
+  clearTimeout(typingExpiryTimer);
+  stopLocalTyping();
+  stopChatPresenceListeners();
+}
+
+async function handleAuthState(user) {
+  stopRealtimeListeners();
+  currentUser = user;
+  if (!user) {
+    username = ""; chats = []; currentChat = null; currentMessages = [];
+    $("app").classList.add("hidden");
+    if (siteGatePassed) $("authScreen").classList.remove("hidden");
+    $("authSubmit").disabled = false;
+    $("authSubmit").textContent = authMode === "login" ? "Sign in" : "Create account";
+    $("currentStatus").textContent = "● Signed out";
+    $("adminPortalButton").classList.add("hidden");
+    return;
+  }
+  try {
+    await ensureApprovedUser(user);
+    username = await ensureUsernameRecord(user);
+    await ensureCommunityChat();
+    $("authScreen").classList.add("hidden");
+    $("app").classList.remove("hidden");
+    $("currentUsername").textContent = username;
+    $("profileAvatar").textContent = username.charAt(0).toUpperCase();
+    $("adminPortalButton").classList.toggle("hidden", !isConfiguredAdmin());
+    $("currentStatus").textContent = rtdb ? "● Connecting..." : "● Signed in";
+    startPresence();
+    startAnnouncementsListener();
+    startChatsListener();
+  } catch (error) {
+    showAuthError(friendlyAuthError(error));
+    showToast("Could not load your Whisper Math profile: " + error.message);
+    await signOut(auth);
+  }
+}
+
+function startChatsListener() {
+  const chatsQuery = query(collection(db, "chats"), where("members", "array-contains", currentUser.uid));
+  initialChatsSnapshot = true;
+  seenLastMessageIds = new Map();
+  chatsUnsubscribe = onSnapshot(chatsQuery, snapshot => {
+    if (initialChatsSnapshot) {
+      snapshot.docs.forEach(item => seenLastMessageIds.set(item.id, item.data().lastMessageId || ""));
+      initialChatsSnapshot = false;
+    } else {
+      snapshot.docChanges().forEach(change => {
+        if (change.type === "added") {
+          seenLastMessageIds.set(change.doc.id, change.doc.data().lastMessageId || "");
+          return;
+        }
+        if (change.type !== "modified") return;
+        const data = change.doc.data();
+        const previousId = seenLastMessageIds.get(change.doc.id) || "";
+        const latestId = data.lastMessageId || "";
+        if (latestId && latestId !== previousId && data.lastSenderUid !== currentUser.uid) {
+          const matchingChat = chats.find(item => item.id === change.doc.id);
+          const title = matchingChat ? chatDisplayName(matchingChat) : (data.groupName || data.memberNames?.[data.lastSenderUid] || "New message");
+          if (document.hidden || currentChat?.id !== change.doc.id) showBrowserNotification(title, data.lastMessage || "New message", change.doc.id);
+        }
+        seenLastMessageIds.set(change.doc.id, latestId);
+      });
+    }
+    chats = snapshot.docs.map(item => ({id:item.id, ...item.data()}));
+    chats.sort((a,b) => (timestampDate(b.updatedAt)?.getTime() || 0) - (timestampDate(a.updatedAt)?.getTime() || 0));
+    renderChatList();
+    if (currentChat) {
+      const refreshed = chats.find(chat => chat.id === currentChat.id);
+      if (refreshed) currentChat = refreshed;
+      else {
+        currentChat = null; currentMessages = [];
+        if (messagesUnsubscribe) messagesUnsubscribe(); messagesUnsubscribe = null;
+        if (typingUnsubscribe) typingUnsubscribe(); typingUnsubscribe = null;
+        stopChatPresenceListeners();
+        $("typingIndicator").textContent = "";
+      }
+    }
+    if (!currentChat && chats.length) selectChat(chats[0].id, false);
+    if (!currentChat && chats.length === 0) renderEmptyChat();
+    if (currentChat) updateHeader();
+  }, error => showToast("Couldn't load conversations: " + error.message));
+}
+
+function renderChatList() {
+  const list = $("chatList");
+  const search = $("searchInput").value.trim().toLowerCase();
+  list.innerHTML = "";
+  const filtered = chats.filter(chat => chatDisplayName(chat).toLowerCase().includes(search));
+  filtered.forEach(chat => {
+    const isGroup = chat.type === "group";
+    const name = chatDisplayName(chat);
+    const item = document.createElement("div");
+    item.className = "chat-item" + (currentChat?.id === chat.id ? " active" : "");
+    const preview = chat.lastMessage ? chat.lastMessage : (isGroup ? "Group chat" : "Private conversation");
+    item.innerHTML = `<div class="avatar ${isGroup ? "blue" : "purple"}">${escapeHTML(name.charAt(0).toUpperCase())}</div><div class="chat-info"><div class="chat-info-top"><span class="chat-name">${escapeHTML(name)}</span><span class="chat-time">${escapeHTML(formatTime(chat.updatedAt))}</span></div><div class="chat-preview">${escapeHTML(preview)}</div></div>`;
+    item.addEventListener("click", () => selectChat(chat.id));
+    list.appendChild(item);
+  });
+  $("chatCount").textContent = chats.length;
+  if (!filtered.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.innerHTML = `<p>${chats.length ? "No matching conversations." : "No conversations yet. Create a new chat or group to get started."}</p>`;
+    list.appendChild(empty);
+  }
+}
+
+function chatDisplayName(chat) {
+  if (chat.type === "group") return chat.groupName || "Group";
+  const otherUid = (chat.members || []).find(id => id !== currentUser?.uid);
+  return chat.memberNames?.[otherUid] || "Private conversation";
+}
+
+function selectChat(id, addMobileClass = true) {
+  const selected = chats.find(chat => chat.id === id);
+  if (!selected) return;
+  stopLocalTyping();
+  currentChat = selected;
+  currentMessages = [];
+  if (messagesUnsubscribe) messagesUnsubscribe();
+  if (typingUnsubscribe) typingUnsubscribe();
+  typingUnsubscribe = null;
+  typingEntries = [];
+  startTypingListener(id);
+  startChatPresenceListeners();
+  updateHeader();
+  renderChatList();
+  $("app").classList.toggle("chat-open", addMobileClass);
+  const messagesQuery = query(collection(db, "chats", id, "messages"), orderBy("createdAt", "asc"), limit(150));
+  messagesUnsubscribe = onSnapshot(messagesQuery, snapshot => {
+    if (currentChat?.id !== id) return;
+    currentMessages = snapshot.docs.map(item => ({id:item.id, ...item.data()}));
+    renderMessages();
+    // Opening a conversation (or receiving a new message while it is open) marks incoming messages as read.
+    markMessagesRead(snapshot.docs, id);
+  }, error => showToast("Couldn't load messages: " + error.message));
+}
+
+function updateHeader() {
+  if (!currentChat) return;
+  const name = chatDisplayName(currentChat);
+  $("headerName").textContent = name;
+  $("headerAvatar").textContent = name.charAt(0).toUpperCase();
+  if (!rtdb) {
+    $("headerStatus").textContent = currentChat.type === "group" ? `${(currentChat.members || []).length} members` : "Private conversation";
+  } else if (currentChat.type === "group") {
+    const memberIds = currentChat.members || [];
+    const onlineOthers = memberIds.filter(uid => uid !== currentUser.uid && chatPresence.get(uid) === true).length;
+    const knownOthers = memberIds.filter(uid => uid !== currentUser.uid && chatPresence.has(uid)).length;
+    const selfCount = $("currentStatus").textContent.includes("Online") ? 1 : 0;
+    $("headerStatus").textContent = `${onlineOthers + selfCount} online · ${memberIds.length} members${knownOthers < memberIds.length - 1 ? " · checking" : ""}`;
+  } else {
+    const peerUid = (currentChat.members || []).find(uid => uid !== currentUser.uid);
+    const peerOnline = chatPresence.get(peerUid);
+    $("headerStatus").textContent = peerOnline === true ? "● Online" : peerOnline === false ? "Offline" : "Checking status...";
+  }
+}
+
+function renderEmptyChat() {
+  $("headerName").textContent = "Whisper Math";
+  $("headerAvatar").textContent = "W";
+  $("headerStatus").textContent = "Choose a conversation";
+  $("messages").innerHTML = '<div class="empty"><h2>Welcome to Whisper Math</h2><p>Start a private conversation or create a group. Your messages will sync through Firebase.</p></div>';
+}
+
+function renderMessages() {
+  const container = $("messages");
+  container.innerHTML = "";
+  if (!currentChat) { renderEmptyChat(); return; }
+  if (!currentMessages.length) {
+    container.innerHTML = '<div class="empty"><h2>No messages yet</h2><p>Send the first message to start the conversation.</p></div>';
+    return;
+  }
+  const date = document.createElement("div");
+  date.className = "date-divider"; date.textContent = "MESSAGES"; container.appendChild(date);
+  currentMessages.forEach(message => {
+    const mine = message.senderUid === currentUser.uid;
+    const element = document.createElement("div");
+    element.className = "message" + (mine ? " mine" : "");
+    const reply = message.replyText ? `<div class="reply-preview">${escapeHTML(message.replyText)}</div>` : "";
+    const reactionCounts = {};
+    Object.values(message.reactions || {}).forEach(emoji => { reactionCounts[emoji] = (reactionCounts[emoji] || 0) + 1; });
+    const myReaction = message.reactions?.[currentUser.uid];
+    const reactionsHtml = Object.entries(reactionCounts).map(([emoji, count]) => `<button type="button" data-reaction-emoji="${escapeHTML(emoji)}" class="${myReaction === emoji ? "selected" : ""}" title="React with ${escapeHTML(emoji)}">${escapeHTML(emoji)} ${count}</button>`).join("");
+    const pickerHtml = reactionChoices.map(emoji => `<button type="button" data-pick-reaction="${escapeHTML(emoji)}" aria-label="React with ${escapeHTML(emoji)}">${emoji}</button>`).join("");
+    const receipt = mine ? readReceiptText(message) : "";
+    const receiptHtml = receipt ? `<div class="message-read-receipt" title="${escapeHTML(receipt)}">${escapeHTML(receipt)}</div>` : "";
+    element.innerHTML = `<div class="message-avatar">${escapeHTML((message.senderName || "?").charAt(0).toUpperCase())}</div><div class="message-content"><div class="message-author">${mine ? "You" : escapeHTML(message.senderName || "User")}</div><div class="bubble">${reply}${escapeHTML(message.text)}</div><div class="message-reactions">${reactionsHtml}</div><div class="message-time">${escapeHTML(formatTime(message.createdAt))}</div>${receiptHtml}<div class="message-actions"><button type="button" data-reply-id="${escapeHTML(message.id)}">↩ Reply</button><button type="button" data-react-id="${escapeHTML(message.id)}" aria-expanded="false">😊 React</button></div><div class="message-reaction-picker" aria-label="Choose a reaction">${pickerHtml}</div></div>`;
+    element.querySelector("[data-reply-id]").addEventListener("click", () => replyToMessage(message.id));
+    element.querySelector("[data-react-id]").addEventListener("click", event => {
+      const clickedButton = event.currentTarget;
+      const picker = element.querySelector(".message-reaction-picker");
+      document.querySelectorAll(".message-reaction-picker.open").forEach(openPicker => {
+        if (openPicker !== picker) openPicker.classList.remove("open");
+      });
+      const isOpen = picker.classList.toggle("open");
+      clickedButton.setAttribute("aria-expanded", String(isOpen));
+    });
+    element.querySelectorAll("[data-pick-reaction]").forEach(button => button.addEventListener("click", () => setMessageReaction(message.id, button.dataset.pickReaction)));
+    element.querySelectorAll("[data-reaction-emoji]").forEach(button => button.addEventListener("click", () => setMessageReaction(message.id, button.dataset.reactionEmoji)));
+    container.appendChild(element);
+  });
+  container.scrollTop = container.scrollHeight;
+}
+
+async function sendMessage() {
+  const input = $("messageInput");
+  const text = input.value.trim();
+  if (!text || !currentChat || !currentUser) return;
+  if (text.length > 2000) { showToast("Messages are limited to 2,000 characters."); return; }
+  const data = {senderUid:currentUser.uid, senderName:username, text, createdAt:serverTimestamp()};
+  if (replyingTo) data.replyText = replyingTo.text.slice(0,1000);
+  input.disabled = true;
+  try {
+    const sentMessage = await addDoc(collection(db, "chats", currentChat.id, "messages"), data);
+    await updateDoc(doc(db, "chats", currentChat.id), {
+      updatedAt:serverTimestamp(),
+      lastMessage:text,
+      lastSenderUid:currentUser.uid,
+      lastMessageId:sentMessage.id
+    });
+    input.value = "";
+    await stopLocalTyping();
+    cancelReply();
+  } catch (error) {
+    showToast("Message could not be sent: " + error.message);
+  } finally { input.disabled = false; input.focus(); }
+}
+
+function startTypingListener(chatId) {
+  if (typingUnsubscribe) typingUnsubscribe();
+  typingEntries = [];
+  $("typingIndicator").textContent = "";
+  const typingQuery = collection(db, "chats", chatId, "typing");
+  typingUnsubscribe = onSnapshot(typingQuery, snapshot => {
+    typingEntries = snapshot.docs.map(item => ({uid:item.id, ...item.data()})).filter(item => item.uid !== currentUser.uid && item.typing === true);
+    renderTypingIndicator();
+  }, error => console.warn("Typing indicator unavailable:", error.message));
+}
+
+function renderTypingIndicator() {
+  clearTimeout(typingExpiryTimer);
+  const now = Date.now();
+  const active = typingEntries.filter(item => {
+    const updated = timestampDate(item.updatedAt)?.getTime() || 0;
+    return updated && now - updated < 8500;
+  });
+  const names = active.map(item => item.username).filter(Boolean);
+  $("typingIndicator").textContent = names.length === 1 ? `${names[0]} is typing…` : names.length > 1 ? `${names.slice(0,3).join(", ")}${names.length > 3 ? " and others" : ""} are typing…` : "";
+  if (active.length) {
+    const oldestExpiry = Math.min(...active.map(item => (timestampDate(item.updatedAt)?.getTime() || now) + 8500));
+    typingExpiryTimer = setTimeout(renderTypingIndicator, Math.max(500, oldestExpiry - now + 100));
+  }
+}
+
+async function publishTypingState(chatId, typing) {
+  if (!currentUser || !chatId) return;
+  const typingRef = doc(db, "chats", chatId, "typing", currentUser.uid);
+  try {
+    if (typing) await setDoc(typingRef, {username, typing:true, updatedAt:serverTimestamp()});
+    else await deleteDoc(typingRef);
+  } catch (error) {
+    console.warn("Typing state could not be updated:", error.message);
+  }
+}
+
+function handleLocalTyping() {
+  if (!currentChat || !currentUser) return;
+  const chatId = currentChat.id;
+  if (typingActiveChatId !== chatId) {
+    stopLocalTyping();
+    typingActiveChatId = chatId;
+    publishTypingState(chatId, true);
+    typingHeartbeatTimer = setInterval(() => publishTypingState(chatId, true), 5000);
+  }
+  clearTimeout(typingStopTimer);
+  typingStopTimer = setTimeout(() => stopLocalTyping(), 1800);
+}
+
+async function stopLocalTyping() {
+  clearTimeout(typingStopTimer);
+  clearInterval(typingHeartbeatTimer);
+  typingStopTimer = null;
+  typingHeartbeatTimer = null;
+  const oldChatId = typingActiveChatId;
+  typingActiveChatId = null;
+  if (oldChatId && currentUser) await publishTypingState(oldChatId, false);
+}
+
+function showBrowserNotification(title, body, chatId) {
+  if (!notificationsEnabled() || !("Notification" in window) || Notification.permission !== "granted") return;
+  try {
+    const notification = new Notification(`Whisper Math · ${title}`, {body:String(body || "New message").slice(0,150), tag:`whisper-${chatId}`});
+    notification.onclick = () => {
+      window.focus();
+      if (chats.some(chat => chat.id === chatId)) selectChat(chatId);
+      notification.close();
+    };
+  } catch (error) { console.warn("Browser notification unavailable:", error); }
+}
+
+function notificationsEnabled() {
+  return localStorage.getItem(NOTIFICATIONS_STORAGE_KEY) === "on";
+}
+
+const CUSTOMIZATION_STORAGE_KEY = "whisperMathAppearanceV1";
+const DEFAULT_CUSTOMIZATION = {
+  theme:"midnight", accent:"#6366f1", font:"arial", wallpaper:"plain",
+  fontSize:14, radius:15, width:80, sidebar:310,
+  compact:false, avatars:true, times:true, motion:true, squareAvatars:false
+};
+const THEME_PRESETS = {
+  midnight:{bg:"#0b0e14",panel:"#121722",panel2:"#191f2b",panel3:"#222b39",border:"#283142",text:"#edf1fa",muted:"#8c98aa",accent:"#6366f1"},
+  lavender:{bg:"#100f1c",panel:"#19172a",panel2:"#211e35",panel3:"#302a49",border:"#3d3658",text:"#f0edff",muted:"#aaa2c4",accent:"#9b87f5"},
+  ocean:{bg:"#071520",panel:"#0d2030",panel2:"#143047",panel3:"#1d405b",border:"#28516b",text:"#e5f6ff",muted:"#8baebe",accent:"#0ea5e9"},
+  forest:{bg:"#0b1712",panel:"#12231a",panel2:"#1a3024",panel3:"#254331",border:"#315540",text:"#e9f8ee",muted:"#9bb9a5",accent:"#16a36a"},
+  rose:{bg:"#1a1018",panel:"#261722",panel2:"#35202f",panel3:"#492b3f",border:"#5a3850",text:"#fff0f7",muted:"#c5a3b6",accent:"#e05b9b"},
+  slate:{bg:"#101820",panel:"#19232e",panel2:"#222f3d",panel3:"#2d3d4e",border:"#3a4b5e",text:"#edf3f8",muted:"#a0afbd",accent:"#647f9e"},
+  light:{bg:"#f2f5fa",panel:"#ffffff",panel2:"#e9eef6",panel3:"#dce4ef",border:"#cbd5e1",text:"#202a3a",muted:"#64748b",accent:"#5969d8"}
+};
+const FONT_PRESETS = {
+  arial:"Arial, Helvetica, sans-serif",
+  system:"system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+  verdana:"Verdana, Geneva, sans-serif",
+  trebuchet:"'Trebuchet MS', sans-serif",
+  georgia:"Georgia, 'Times New Roman', serif",
+  mono:"ui-monospace, SFMono-Regular, Consolas, monospace"
+};
+function validHexColor(value) { return /^#[0-9a-fA-F]{6}$/.test(String(value || "")); }
+function loadCustomization() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CUSTOMIZATION_STORAGE_KEY) || "{}");
+    const result = {...DEFAULT_CUSTOMIZATION, ...saved};
+    if (!THEME_PRESETS[result.theme]) result.theme = DEFAULT_CUSTOMIZATION.theme;
+    if (!FONT_PRESETS[result.font]) result.font = DEFAULT_CUSTOMIZATION.font;
+    if (!['plain','gradient','dots','grid','lines'].includes(result.wallpaper)) result.wallpaper = 'plain';
+    if (!validHexColor(result.accent)) result.accent = THEME_PRESETS[result.theme].accent;
+    result.fontSize = Math.min(20, Math.max(12, Number(result.fontSize) || 14));
+    result.radius = Math.min(28, Math.max(4, Number(result.radius) || 15));
+    result.width = Math.min(100, Math.max(60, Number(result.width) || 80));
+    result.sidebar = Math.min(420, Math.max(250, Number(result.sidebar) || 310));
+    return result;
+  } catch { return {...DEFAULT_CUSTOMIZATION}; }
+}
+function lightenHex(hex, amount=0.22) {
+  const raw = hex.replace('#','');
+  const values = [0,2,4].map(i => parseInt(raw.slice(i,i+2),16));
+  return '#' + values.map(v => Math.round(v + (255-v)*amount).toString(16).padStart(2,'0')).join('');
+}
+function applyCustomization(config, persist=true) {
+  const c = {...DEFAULT_CUSTOMIZATION, ...config};
+  const palette = THEME_PRESETS[c.theme] || THEME_PRESETS.midnight;
+  const root = document.documentElement;
+  root.style.setProperty('--bg', palette.bg);
+  root.style.setProperty('--panel', palette.panel);
+  root.style.setProperty('--panel2', palette.panel2);
+  root.style.setProperty('--panel3', palette.panel3);
+  root.style.setProperty('--border', palette.border);
+  root.style.setProperty('--text', palette.text);
+  root.style.setProperty('--muted', palette.muted);
+  root.style.setProperty('--accent2', c.accent);
+  root.style.setProperty('--accent', lightenHex(c.accent));
+  root.style.setProperty('--app-font', FONT_PRESETS[c.font] || FONT_PRESETS.arial);
+  root.style.setProperty('--message-font-size', `${c.fontSize}px`);
+  root.style.setProperty('--message-radius', `${c.radius}px`);
+  root.style.setProperty('--message-max-width', `${c.width}%`);
+  root.style.setProperty('--sidebar-width', `${c.sidebar}px`);
+  document.body.classList.toggle('wallpaper-gradient', c.wallpaper === 'gradient');
+  document.body.classList.toggle('wallpaper-dots', c.wallpaper === 'dots');
+  document.body.classList.toggle('wallpaper-grid', c.wallpaper === 'grid');
+  document.body.classList.toggle('wallpaper-lines', c.wallpaper === 'lines');
+  document.body.classList.toggle('compact-mode', !!c.compact);
+  document.body.classList.toggle('hide-message-avatars', !c.avatars);
+  document.body.classList.toggle('hide-message-times', !c.times);
+  document.body.classList.toggle('no-motion', !c.motion);
+  document.body.classList.toggle('square-avatars', !!c.squareAvatars);
+  document.body.classList.toggle('theme-light', c.theme === 'light');
+  document.documentElement.style.colorScheme = c.theme === 'light' ? 'light' : 'dark';
+  if (persist) {
+    try { localStorage.setItem(CUSTOMIZATION_STORAGE_KEY, JSON.stringify(c)); }
+    catch { showToast('Your browser could not save appearance settings.'); }
+  }
+  return c;
+}
+function syncCustomizationControls(c=loadCustomization()) {
+  const values = {
+    customTheme:c.theme, customAccent:c.accent, customFont:c.font, customWallpaper:c.wallpaper,
+    customFontSize:c.fontSize, customRadius:c.radius, customWidth:c.width, customSidebar:c.sidebar,
+    customCompact:c.compact, customAvatars:c.avatars, customTimes:c.times, customMotion:c.motion,
+    customSquareAvatars:c.squareAvatars
+  };
+  Object.entries(values).forEach(([id,value]) => { const el = $(id); if (!el) return; if (el.type === 'checkbox') el.checked = !!value; else el.value = value; });
+  updateCustomizationValueLabels(c);
+}
+function readCustomizationControls() {
+  return {
+    theme:$('customTheme').value, accent:$('customAccent').value, font:$('customFont').value,
+    wallpaper:$('customWallpaper').value, fontSize:Number($('customFontSize').value),
+    radius:Number($('customRadius').value), width:Number($('customWidth').value),
+    sidebar:Number($('customSidebar').value), compact:$('customCompact').checked,
+    avatars:$('customAvatars').checked, times:$('customTimes').checked,
+    motion:$('customMotion').checked, squareAvatars:$('customSquareAvatars').checked
+  };
+}
+function updateCustomizationValueLabels(c=readCustomizationControls()) {
+  $('customFontSizeValue').textContent = `${c.fontSize} px`;
+  $('customRadiusValue').textContent = `${c.radius} px`;
+  $('customWidthValue').textContent = `${c.width}%`;
+  $('customSidebarValue').textContent = `${c.sidebar} px`;
+}
+function updateCustomizationFromControls() {
+  const c = readCustomizationControls();
+  applyCustomization(c);
+  updateCustomizationValueLabels(c);
+}
+function resetCustomization() {
+  applyCustomization({...DEFAULT_CUSTOMIZATION});
+  syncCustomizationControls({...DEFAULT_CUSTOMIZATION});
+  showToast('Appearance reset to the default design.');
+}
+async function copyCustomizationBackup() {
+  const backup = JSON.stringify(loadCustomization(), null, 2);
+  try { await navigator.clipboard.writeText(backup); showToast('Appearance backup copied.'); }
+  catch { window.prompt('Copy your appearance backup:', backup); }
+}
+function importCustomizationBackup() {
+  const pasted = window.prompt('Paste a previously copied appearance settings backup:');
+  if (!pasted) return;
+  try {
+    const parsed = JSON.parse(pasted);
+    const safe = {...DEFAULT_CUSTOMIZATION, ...parsed};
+    if (!THEME_PRESETS[safe.theme] || !FONT_PRESETS[safe.font] || !validHexColor(safe.accent)) throw new Error('Invalid settings');
+    const applied = applyCustomization(safe);
+    syncCustomizationControls(applied);
+    showToast('Appearance backup imported.');
+  } catch { showToast('That settings backup is not valid.'); }
+}
+
+function openSettings() {
+  $("notificationsToggle").checked = notificationsEnabled();
+  syncCustomizationControls(loadCustomization());
+  $("currentPasswordInput").value = "";
+  $("newPasswordInput").value = "";
+  $("confirmPasswordInput").value = "";
+  openModal("settingsModal");
+}
+
+async function saveNotificationPreference(enabled) {
+  if (enabled) {
+    if (!("Notification" in window)) {
+      $("notificationsToggle").checked = false;
+      localStorage.setItem(NOTIFICATIONS_STORAGE_KEY, "off");
+      showToast("This browser does not support notifications.");
+      return;
+    }
+    if (Notification.permission === "denied") {
+      $("notificationsToggle").checked = false;
+      localStorage.setItem(NOTIFICATIONS_STORAGE_KEY, "off");
+      showToast("Notifications are blocked in browser settings. Change site permissions to enable them.");
+      return;
+    }
+    if (Notification.permission === "default") {
+      const permission = await Notification.requestPermission();
+      if (permission !== "granted") {
+        $("notificationsToggle").checked = false;
+        localStorage.setItem(NOTIFICATIONS_STORAGE_KEY, "off");
+        showToast("Notification permission was not granted.");
+        return;
+      }
+    }
+    localStorage.setItem(NOTIFICATIONS_STORAGE_KEY, "on");
+    showToast("Browser notifications enabled on this device.");
+  } else {
+    localStorage.setItem(NOTIFICATIONS_STORAGE_KEY, "off");
+    showToast("Browser notifications turned off on this device.");
+  }
+}
+
+async function changeAccountPassword() {
+  const currentPassword = $("currentPasswordInput").value;
+  const newPassword = $("newPasswordInput").value;
+  const confirmPassword = $("confirmPasswordInput").value;
+  if (!currentPassword || !newPassword) { showToast("Enter your current password and a new password."); return; }
+  if (newPassword.length < 8) { showToast("Your new password must be at least 8 characters."); return; }
+  if (newPassword !== confirmPassword) { showToast("The new passwords do not match."); return; }
+  try {
+    const credential = EmailAuthProvider.credential(currentUser.email, currentPassword);
+    await reauthenticateWithCredential(currentUser, credential);
+    await updatePassword(currentUser, newPassword);
+    $("currentPasswordInput").value = "";
+    $("newPasswordInput").value = "";
+    $("confirmPasswordInput").value = "";
+    showToast("Your password has been updated.");
+  } catch (error) {
+    const code = error?.code || "";
+    showToast(code.includes("wrong-password") || code.includes("invalid-credential") ? "Your current password is incorrect." : "Couldn't update password: " + (error.message || "Please try again."));
+  }
+}
+
+function isConfiguredAdmin() {
+  return !!currentUser && username === "hidden" && ADMIN_UID !== "REPLACE_WITH_HIDDEN_ACCOUNT_UID" && currentUser.uid === ADMIN_UID;
+}
+
+function openAdminPortal() {
+  if (!isConfiguredAdmin()) { showToast("This account is not configured as an administrator."); return; }
+  loadAdminPortal();
+  openModal("adminModal");
+}
+
+async function loadAdminPortal() {
+  if (!isConfiguredAdmin()) return;
+  try {
+    const snapshot = await getDocs(query(collection(db, "siteAccessCodes"), orderBy("createdAt", "desc"), limit(50)));
+    const list = $("adminCodeList");
+    list.innerHTML = "";
+    if (snapshot.empty) {
+      list.textContent = "No access codes found. The initial code should be installed as described in the setup instructions.";
+      return;
+    }
+    snapshot.forEach(item => {
+      const data = item.data();
+      const row = document.createElement("div");
+      row.className = "admin-code-row";
+      const label = document.createElement("span");
+      label.textContent = `${data.code || "Access code"} · ${data.active ? "Active" : "Off"}`;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = data.active ? "Turn off" : "Enable";
+      button.addEventListener("click", async () => {
+        try {
+          await updateDoc(doc(db, "siteAccessCodes", item.id), {active:!data.active});
+          await loadAdminPortal();
+        } catch (error) { showToast("Couldn't update code: " + error.message); }
+      });
+      row.append(label, button);
+      list.appendChild(row);
+    });
+  } catch (error) {
+    $("adminCodeList").textContent = "Couldn't load access codes: " + error.message;
+  }
+}
+
+async function createSiteAccessCode() {
+  if (!isConfiguredAdmin()) return;
+  const code = $("newSiteCodeInput").value.trim().toUpperCase();
+  if (!/^[A-Z0-9-]{10,32}$/.test(code)) {
+    showToast("Use 10–32 characters: letters, numbers, or hyphens.");
+    return;
+  }
+  try {
+    const hash = await sha256Hex(code);
+    const newCodeRef = doc(db, "siteAccessCodes", hash);
+    const existingCode = await getDoc(newCodeRef);
+    if (existingCode.exists()) {
+      await updateDoc(newCodeRef, {active:true});
+    } else {
+      await setDoc(newCodeRef, {code, active:true, createdBy:currentUser.uid, createdAt:serverTimestamp()});
+    }
+
+    // Link the administrator to the new code before disabling previous codes.
+    await updateDoc(doc(db, "approvedUsers", currentUser.uid), {codeHash:hash});
+    sessionStorage.setItem("whisperMathAccessCodeHash", hash);
+    sessionStorage.setItem("whisperMathAccessPassed", "yes");
+    siteGatePassed = true;
+
+    const allCodes = await getDocs(collection(db, "siteAccessCodes"));
+    const disableOldCodes = allCodes.docs
+      .filter(item => item.id !== hash && item.data().active === true)
+      .map(item => updateDoc(doc(db, "siteAccessCodes", item.id), {active:false}));
+    await Promise.all(disableOldCodes);
+
+    $("newSiteCodeInput").value = "";
+    showToast("Access code replaced. Previous codes are now inactive.");
+    await loadAdminPortal();
+  } catch (error) {
+    showToast("Couldn't replace access code: " + error.message);
+  }
+}
+
+async function ensureCommunityChat() {
+  const chatRef = doc(db, "chats", "community");
+  let snapshot = await getDoc(chatRef);
+  if (!snapshot.exists()) {
+    const memberNames = {};
+    memberNames[currentUser.uid] = username;
+    try {
+      await setDoc(chatRef, {type:"group", groupName:"Community", isGlobal:true, members:[currentUser.uid], memberNames, createdBy:currentUser.uid, createdAt:serverTimestamp(), updatedAt:serverTimestamp()});
+    } catch (error) {
+      // Another member may have created the shared room at the same time.
+      snapshot = await getDoc(chatRef);
+      if (!snapshot.exists()) throw error;
+    }
+  }
+  snapshot = await getDoc(chatRef);
+  if (!snapshot.exists()) throw new Error("The Community room could not be created.");
+  const data = snapshot.data();
+  if (!data.members?.includes(currentUser.uid)) {
+    await updateDoc(chatRef, {members:arrayUnion(currentUser.uid), [`memberNames.${currentUser.uid}`]:username, updatedAt:serverTimestamp()});
+  }
+}
+
+
+// -------------------- Site-wide announcements --------------------
+function announcementDate(value) {
+  const date = typeof value === "number" ? new Date(value) : timestampDate(value);
+  return date && !Number.isNaN(date.getTime()) ? date.toLocaleString([], {month:"short", day:"numeric", hour:"numeric", minute:"2-digit"}) : "Just now";
+}
+function renderAnnouncements() {
+  const list = $("announcementList");
+  if (!list) return;
+  list.innerHTML = "";
+  if (!announcementsCache.length) {
+    const empty = document.createElement("div");
+    empty.className = "admin-note";
+    empty.textContent = "No announcements yet.";
+    list.appendChild(empty);
+    return;
+  }
+  announcementsCache.slice().reverse().forEach(item => {
+    const card = document.createElement("article");
+    card.className = "announcement-card";
+    const title = document.createElement("strong");
+    title.textContent = item.title || "Announcement";
+    const body = document.createElement("p");
+    body.textContent = item.text || "";
+    const meta = document.createElement("small");
+    meta.textContent = `${item.createdByName || "Admin"} · ${announcementDate(item.createdAt)}`;
+    card.append(title, body, meta);
+    list.appendChild(card);
+  });
+}
+function showAnnouncementBanner(item) {
+  $("announcementBannerTitle").textContent = item.title || "Announcement";
+  $("announcementBannerText").textContent = item.text || "";
+  $("announcementBanner").classList.add("show");
+}
+function dismissAnnouncementBanner() { $("announcementBanner").classList.remove("show"); }
+function openAnnouncements() { renderAnnouncements(); openModal("announcementsModal"); }
+function startAnnouncementsListener() {
+  if (!rtdb || !currentUser) return;
+  if (announcementsUnsubscribe) announcementsUnsubscribe();
+  announcementsInitialized = false;
+  announcementIds = new Set();
+  const postsRef = rtdbQuery(ref(rtdb, "announcements/posts"), orderByChild("createdAt"), limitToLast(30));
+  announcementsUnsubscribe = onValue(postsRef, snapshot => {
+    const raw = snapshot.val() || {};
+    const posts = Object.entries(raw).map(([id, item]) => ({id, ...item})).sort((a,b) => (a.createdAt || 0) - (b.createdAt || 0));
+    if (!announcementsInitialized) {
+      posts.forEach(post => announcementIds.add(post.id));
+      announcementsInitialized = true;
+    } else {
+      const fresh = posts.filter(post => !announcementIds.has(post.id));
+      fresh.forEach(post => announcementIds.add(post.id));
+      if (fresh.length) {
+        const newest = fresh[fresh.length - 1];
+        showAnnouncementBanner(newest);
+        showBrowserNotification("Announcement: " + (newest.title || "Whisper Math"), newest.text, "announcements");
+      }
+    }
+    announcementsCache = posts;
+    renderAnnouncements();
+  }, error => console.warn("Announcement listener failed:", error.message));
+}
+async function publishAnnouncement() {
+  if (!isConfiguredAdmin() || !rtdb) { showToast("Only the configured administrator can publish announcements."); return; }
+  const title = $("announcementTitleInput").value.trim();
+  const text = $("announcementTextInput").value.trim();
+  if (!title || title.length > 70 || !text || text.length > 600) {
+    showToast("Enter a title and message. The title limit is 70 characters; the message limit is 600.");
+    return;
+  }
+  try {
+    const postRef = push(ref(rtdb, "announcements/posts"));
+    await set(postRef, {title, text, createdBy:currentUser.uid, createdByName:username, createdAt:rtdbServerTimestamp()});
+    $("announcementTitleInput").value = "";
+    $("announcementTextInput").value = "";
+    showToast("Announcement sent to everyone.");
+  } catch (error) {
+    showToast("Couldn't publish announcement: " + error.message);
+  }
+}
+
+// -------------------- Shared multiplayer platformer --------------------
+const GAME_WORLD_WIDTH = 4200;
+const GAME_VIEW_WIDTH = 960;
+const GAME_VIEW_HEIGHT = 540;
+const GAME_PLAYER_WIDTH = 32;
+const GAME_PLAYER_HEIGHT = 46;
+const GAME_GRAVITY = 1500;
+const GAME_MOVE_SPEED = 285;
+const GAME_JUMP_SPEED = 610;
+const gamePlatforms = [
+  {x:0,y:490,w:4200,h:100},
+  {x:270,y:390,w:190,h:16},{x:580,y:330,w:185,h:16},{x:900,y:410,w:185,h:16},
+  {x:1200,y:345,w:190,h:16},{x:1515,y:280,w:185,h:16},{x:1820,y:385,w:220,h:16},
+  {x:2185,y:320,w:185,h:16},{x:2490,y:250,w:205,h:16},{x:2830,y:370,w:220,h:16},
+  {x:3190,y:305,w:190,h:16},{x:3500,y:230,w:210,h:16},{x:3820,y:380,w:180,h:16}
+];
+const gameCoins = [
+  {x:355,y:357},{x:670,y:297},{x:990,y:377},{x:1295,y:312},{x:1605,y:247},
+  {x:1925,y:352},{x:2278,y:287},{x:2590,y:217},{x:2940,y:337},{x:3280,y:272},
+  {x:3600,y:197},{x:3905,y:347},{x:770,y:450},{x:1730,y:450},{x:2700,y:450},{x:3400,y:450}
+];
+function gameSpawnX() {
+  let hash = 0;
+  for (const ch of currentUser.uid) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  return 90 + (hash % 7) * 34;
+}
+function gamePlayerPayload() {
+  return {uid:currentUser.uid, username, x:Math.round(gamePlayer.x), y:Math.round(gamePlayer.y), facing:gamePlayer.facing, score:gamePlayer.score, updatedAt:rtdbServerTimestamp()};
+}
+function updateGameLeaderboard() {
+  if (!rtdb || !currentUser || !gamePlayer) return;
+  const previous = Number(gameLeaderboardData[currentUser.uid]?.score || 0);
+  if (gamePlayer.score <= Math.max(previous, gameLastLeaderboardScore)) return;
+  gameLastLeaderboardScore = gamePlayer.score;
+  set(ref(rtdb, `game/leaderboard/${currentUser.uid}`), {uid:currentUser.uid, username, score:gamePlayer.score, updatedAt:rtdbServerTimestamp()})
+    .catch(error => console.warn("Leaderboard update failed:", error.message));
+}
+function renderGameLeaderboard() {
+  const list = $("gameLeaderboard");
+  if (!list) return;
+  const rows = Object.values(gameLeaderboardData).sort((a,b) => Number(b.score || 0) - Number(a.score || 0)).slice(0,10);
+  list.innerHTML = "";
+  if (!rows.length) {
+    const empty = document.createElement("div"); empty.className = "game-side-note"; empty.textContent = "Collect stars to set the first score."; list.appendChild(empty); return;
+  }
+  rows.forEach((entry,index) => {
+    const row = document.createElement("div"); row.className = "game-leader-row";
+    const rank = document.createElement("span"); rank.className = "rank"; rank.textContent = `#${index+1}`;
+    const name = document.createElement("strong"); name.textContent = entry.username || "Player";
+    const score = document.createElement("span"); score.textContent = `★ ${Number(entry.score || 0)}`;
+    row.append(rank,name,score); list.appendChild(row);
+  });
+}
+function renderGameChat() {
+  const list = $("gameChatList");
+  if (!list) return;
+  const messages = Object.entries(gameChatData || {}).map(([id,item]) => ({id,...item})).sort((a,b) => (a.createdAt || 0) - (b.createdAt || 0)).slice(-35);
+  list.innerHTML = "";
+  if (!messages.length) {
+    const empty = document.createElement("div"); empty.className = "game-side-note"; empty.textContent = "No game messages yet. Say hello!"; list.appendChild(empty); return;
+  }
+  messages.forEach(message => {
+    const row = document.createElement("div"); row.className = "game-chat-message";
+    const name = document.createElement("strong"); name.textContent = message.username || "Player";
+    const body = document.createElement("span"); body.textContent = message.text || "";
+    const time = document.createElement("time"); time.textContent = message.createdAt ? new Date(message.createdAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}) : "";
+    row.append(name,body,time); list.appendChild(row);
+  });
+  list.scrollTop = list.scrollHeight;
+}
+async function sendGameChat() {
+  if (!gameActive || !rtdb || !currentUser) return;
+  const input = $("gameChatInput");
+  const text = input.value.trim();
+  if (!text) return;
+  if (text.length > 180) { showToast("Game chat messages are limited to 180 characters."); return; }
+  input.disabled = true;
+  try {
+    const messageRef = push(ref(rtdb, "game/chat"));
+    await set(messageRef, {uid:currentUser.uid, username, text, createdAt:rtdbServerTimestamp()});
+    input.value = "";
+  } catch (error) { showToast("Couldn't send game chat message: " + error.message); }
+  finally { input.disabled = false; input.focus(); }
+}
+const GAME_IDLE_SAVE_PATH = uid => `game/idle/${uid}`;
+const GAME_IDLE_MAX_OFFLINE_SECONDS = 8 * 60 * 60;
+function gameIdleRatePerMinute() {
+  return 0.2 + Math.max(0, Number(gameIdleWallet.generatorLevel || 0)) * 0.65;
+}
+function gameIdleUpgradeCost() {
+  return Math.floor(25 * Math.pow(1.62, Math.max(0, Number(gameIdleWallet.generatorLevel || 0))));
+}
+function renderGameIdle() {
+  if (!gameIdleWallet) return;
+  const stars = Math.max(0, Number(gameIdleWallet.stars || 0));
+  const level = Math.max(0, Number(gameIdleWallet.generatorLevel || 0));
+  const rate = gameIdleRatePerMinute();
+  if ($("gameIdleBalance")) $("gameIdleBalance").textContent = `${stars.toFixed(1)} ★`;
+  if ($("gameIdleRate")) $("gameIdleRate").textContent = `${rate.toFixed(2)} stars / minute`;
+  if ($("gameIdleHud")) $("gameIdleHud").textContent = `Idle stars: ${stars.toFixed(1)}`;
+  if ($("gameIdleLevel")) $("gameIdleLevel").textContent = `Reactor level ${level} · Offline earnings capped at 8 hours`;
+  if ($("gameUpgradeButton")) {
+    const cost = gameIdleUpgradeCost();
+    $("gameUpgradeButton").textContent = `Upgrade reactor · ${cost} ★`;
+    $("gameUpgradeButton").disabled = stars < cost || level >= 40;
+  }
+}
+async function saveGameIdleWallet(force=false) {
+  if (!rtdb || !currentUser || !gameIdleWallet || gameIdleSaveBusy) return;
+  const now = Date.now();
+  if (!force && now - gameLastIdleSave < 60000) return;
+  gameIdleSaveBusy = true;
+  try {
+    gameIdleWallet.lastClaimAt = now;
+    await set(ref(rtdb, GAME_IDLE_SAVE_PATH(currentUser.uid)), {
+      uid: currentUser.uid,
+      stars: Math.round(Math.max(0, Number(gameIdleWallet.stars || 0)) * 100) / 100,
+      generatorLevel: Math.max(0, Math.min(40, Math.floor(Number(gameIdleWallet.generatorLevel || 0)))),
+      lastClaimAt: rtdbServerTimestamp()
+    });
+    gameLastIdleSave = now;
+  } catch (error) {
+    console.warn("Idle progress could not be saved:", error.message);
+    if ($("gameConnection")) $("gameConnection").textContent = "Idle save delayed";
+  } finally { gameIdleSaveBusy = false; }
+}
+async function loadGameIdleWallet() {
+  gameIdleWallet = {stars:0, generatorLevel:0, lastClaimAt:0};
+  const snapshot = await rtdbGet(ref(rtdb, GAME_IDLE_SAVE_PATH(currentUser.uid)));
+  if (snapshot.exists()) {
+    const saved = snapshot.val() || {};
+    gameIdleWallet.stars = Math.max(0, Number(saved.stars || 0));
+    gameIdleWallet.generatorLevel = Math.max(0, Math.min(40, Math.floor(Number(saved.generatorLevel || 0))));
+    gameIdleWallet.lastClaimAt = Math.max(0, Number(saved.lastClaimAt || 0));
+  }
+  const now = Date.now();
+  if (gameIdleWallet.lastClaimAt > 0) {
+    const offlineSeconds = Math.min(GAME_IDLE_MAX_OFFLINE_SECONDS, Math.max(0, (now - gameIdleWallet.lastClaimAt) / 1000));
+    gameIdleWallet.stars += offlineSeconds * gameIdleRatePerMinute() / 60;
+    if (offlineSeconds >= 60) showToast(`Welcome back! Your reactor earned ${(offlineSeconds * gameIdleRatePerMinute() / 60).toFixed(1)} idle stars.`);
+  }
+  gameIdleWallet.lastClaimAt = now;
+  gameLastIdleSave = 0;
+  renderGameIdle();
+  await saveGameIdleWallet(true);
+}
+async function buyIdleUpgrade() {
+  if (!gameActive || !gameIdleWallet) return;
+  const cost = gameIdleUpgradeCost();
+  if (gameIdleWallet.generatorLevel >= 40) { showToast("Your reactor is at maximum level."); return; }
+  if (gameIdleWallet.stars < cost) { showToast(`You need ${cost} idle stars for this upgrade.`); return; }
+  gameIdleWallet.stars -= cost;
+  gameIdleWallet.generatorLevel += 1;
+  renderGameIdle();
+  await saveGameIdleWallet(true);
+  showToast(`RGB Reactor upgraded to level ${gameIdleWallet.generatorLevel}!`);
+}
+function gameKeyIsDown(...keys) { return keys.some(key => gameKeys.has(key)); }
+function drawPlatformer() {
+  const canvas = $("platformerCanvas");
+  if (!canvas || !gamePlayer) return;
+  const ctx = canvas.getContext("2d");
+  const now = Date.now();
+  const hue = (now / 42) % 360;
+  const cameraX = Math.max(0, Math.min(GAME_WORLD_WIDTH - GAME_VIEW_WIDTH, gamePlayer.x - GAME_VIEW_WIDTH * 0.43));
+
+  // Deep neon sky with a slowly cycling RGB horizon.
+  const sky = ctx.createLinearGradient(0,0,0,GAME_VIEW_HEIGHT);
+  sky.addColorStop(0, `hsl(${(hue + 230) % 360} 75% 10%)`);
+  sky.addColorStop(0.58, `hsl(${(hue + 280) % 360} 72% 16%)`);
+  sky.addColorStop(1, `hsl(${(hue + 320) % 360} 78% 9%)`);
+  ctx.fillStyle = sky; ctx.fillRect(0,0,GAME_VIEW_WIDTH,GAME_VIEW_HEIGHT);
+
+  // Neon grid floor and star particles.
+  ctx.save();
+  ctx.globalAlpha = 0.28;
+  ctx.strokeStyle = `hsl(${(hue + 35) % 360} 100% 68%)`;
+  ctx.lineWidth = 1;
+  for (let x = -((cameraX * 0.35) % 48); x < GAME_VIEW_WIDTH; x += 48) {
+    ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,GAME_VIEW_HEIGHT); ctx.stroke();
+  }
+  for (let y = 24; y < GAME_VIEW_HEIGHT; y += 44) {
+    ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(GAME_VIEW_WIDTH,y); ctx.stroke();
+  }
+  ctx.globalAlpha = 0.75;
+  for (let i=0;i<45;i++) {
+    const x = ((i*197 - cameraX*0.12) % (GAME_VIEW_WIDTH+30) + GAME_VIEW_WIDTH+30) % (GAME_VIEW_WIDTH+30);
+    const y = 25 + ((i*83) % 390);
+    const pulse = 1 + Math.sin(now/360+i)*0.8;
+    ctx.fillStyle = `hsl(${(hue+i*19)%360} 100% 78%)`;
+    ctx.fillRect(x,y,pulse,pulse);
+  }
+  ctx.restore();
+
+  // Distant neon skyline silhouettes.
+  for (let i=0;i<12;i++) {
+    const x = i*180 - ((cameraX*0.16)%180);
+    const height = 75 + ((i*47)%120);
+    ctx.fillStyle = "#100f2d";
+    ctx.fillRect(x,485-height,88,height);
+    ctx.strokeStyle = `hsla(${(hue+i*29)%360},100%,68%,.52)`;
+    ctx.lineWidth = 2; ctx.strokeRect(x,485-height,88,height);
+  }
+
+  ctx.save(); ctx.translate(-cameraX,0);
+  gamePlatforms.forEach((platform,index) => {
+    const platformHue = (hue + index*31) % 360;
+    const fill = ctx.createLinearGradient(platform.x,platform.y,platform.x,platform.y+platform.h);
+    fill.addColorStop(0,`hsl(${platformHue} 90% 35%)`);
+    fill.addColorStop(1,`hsl(${(platformHue+48)%360} 88% 13%)`);
+    ctx.shadowColor = `hsl(${platformHue} 100% 60%)`;
+    ctx.shadowBlur = index===0 ? 24 : 17;
+    ctx.fillStyle = fill; ctx.fillRect(platform.x,platform.y,platform.w,platform.h);
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = `hsl(${platformHue} 100% 72%)`;
+    ctx.lineWidth = 2; ctx.strokeRect(platform.x+1,platform.y+1,platform.w-2,platform.h-2);
+    ctx.fillStyle = `hsl(${(platformHue+60)%360} 100% 82%)`;
+    ctx.fillRect(platform.x+3,platform.y+2,Math.max(0,platform.w-6),3);
+  });
+
+  // Collectible RGB stars.
+  gameCoins.forEach((coin,index) => {
+    if ((gameCoinCooldowns.get(index)||0) > now) return;
+    const bob = Math.sin(now/260+index)*4;
+    const starHue = (hue+index*43)%360;
+    ctx.save(); ctx.translate(coin.x,coin.y+bob); ctx.rotate(now/900+index*0.25);
+    ctx.shadowColor = `hsl(${starHue} 100% 65%)`; ctx.shadowBlur = 22;
+    ctx.fillStyle = `hsl(${starHue} 100% 68%)`;
+    ctx.beginPath();
+    for (let point=0;point<10;point++) {
+      const radius = point%2===0 ? 13 : 6;
+      const angle = -Math.PI/2 + point*Math.PI/5;
+      const px = Math.cos(angle)*radius, py = Math.sin(angle)*radius;
+      if (point===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+    }
+    ctx.closePath(); ctx.fill();
+    ctx.shadowBlur = 0; ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(0,0,2.3,0,Math.PI*2); ctx.fill(); ctx.restore();
+  });
+
+  // Other players glow in distinct hues derived from their user IDs.
+  Object.entries(gameRemotePlayers).forEach(([uid,player]) => {
+    if (uid===currentUser.uid || !player || typeof player.x!=="number" || typeof player.y!=="number") return;
+    if (Date.now()-Number(player.updatedAt||0)>18000) return;
+    const playerHue = (Array.from(uid).reduce((sum,ch)=>sum+ch.charCodeAt(0),0)*7)%360;
+    const px = player.x-cameraX, py = player.y;
+    ctx.save(); ctx.shadowColor=`hsl(${playerHue} 100% 65%)`; ctx.shadowBlur=24;
+    const playerGradient = ctx.createLinearGradient(px,py,px+GAME_PLAYER_WIDTH,py+GAME_PLAYER_HEIGHT);
+    playerGradient.addColorStop(0,`hsl(${playerHue} 100% 72%)`);
+    playerGradient.addColorStop(1,`hsl(${(playerHue+65)%360} 100% 52%)`);
+    ctx.fillStyle=playerGradient; ctx.fillRect(px,py,GAME_PLAYER_WIDTH,GAME_PLAYER_HEIGHT);
+    ctx.shadowBlur=0; ctx.strokeStyle="#ffffff"; ctx.lineWidth=1.5; ctx.strokeRect(px,py,GAME_PLAYER_WIDTH,GAME_PLAYER_HEIGHT);
+    ctx.fillStyle="#101827"; ctx.fillRect(px+7,py+12,5,5); ctx.fillRect(px+20,py+12,5,5);
+    ctx.fillStyle="#ffffff"; ctx.font="12px Arial"; ctx.textAlign="center"; ctx.shadowColor=`hsl(${playerHue} 100% 70%)`; ctx.shadowBlur=10; ctx.fillText(String(player.username||"Player").slice(0,20),px+GAME_PLAYER_WIDTH/2,py-8); ctx.restore();
+  });
+
+  // Local player has a continuously cycling RGB gradient.
+  const localX = gamePlayer.x-cameraX, localY = gamePlayer.y;
+  ctx.save(); ctx.shadowColor=`hsl(${hue} 100% 65%)`; ctx.shadowBlur=28;
+  const localGradient = ctx.createLinearGradient(localX,localY,localX+GAME_PLAYER_WIDTH,localY+GAME_PLAYER_HEIGHT);
+  localGradient.addColorStop(0,`hsl(${hue} 100% 72%)`);
+  localGradient.addColorStop(.5,`hsl(${(hue+120)%360} 100% 62%)`);
+  localGradient.addColorStop(1,`hsl(${(hue+240)%360} 100% 62%)`);
+  ctx.fillStyle=localGradient; ctx.fillRect(localX,localY,GAME_PLAYER_WIDTH,GAME_PLAYER_HEIGHT);
+  ctx.shadowBlur=0; ctx.strokeStyle="#ffffff"; ctx.lineWidth=2; ctx.strokeRect(localX,localY,GAME_PLAYER_WIDTH,GAME_PLAYER_HEIGHT);
+  ctx.fillStyle="#101827"; const eyeX=gamePlayer.facing>=0?21:7; ctx.fillRect(localX+eyeX,localY+12,5,5);
+  ctx.restore(); ctx.restore();
+
+  $("gameScore").textContent = `Stars collected: ${gamePlayer.score}`;
+  $("gameOnline").textContent = `Players online: ${Object.keys(gameRemotePlayers).length}`;
+  renderGameIdle();
+}
+function platformerFrame(timestamp) {
+  if (!gameActive || !gamePlayer) return;
+  const dt = Math.min(0.035, Math.max(0.001, (timestamp-(gameLastFrameTime||timestamp))/1000));
+  gameLastFrameTime = timestamp;
+  const left = gameKeyIsDown("ArrowLeft","KeyA");
+  const right = gameKeyIsDown("ArrowRight","KeyD");
+  const jumpDown = gameKeyIsDown("Space","ArrowUp","KeyW");
+  gamePlayer.vx = left===right ? 0 : (left ? -GAME_MOVE_SPEED : GAME_MOVE_SPEED);
+  if (gamePlayer.vx) gamePlayer.facing = Math.sign(gamePlayer.vx);
+  gamePlayer.x = Math.max(0,Math.min(GAME_WORLD_WIDTH-GAME_PLAYER_WIDTH,gamePlayer.x+gamePlayer.vx*dt));
+  if (jumpDown && !gameLastJumpDown && gamePlayer.grounded) { gamePlayer.vy = -GAME_JUMP_SPEED; gamePlayer.grounded = false; }
+  gameLastJumpDown = jumpDown;
+  const oldBottom = gamePlayer.y + GAME_PLAYER_HEIGHT;
+  gamePlayer.vy = Math.min(950,gamePlayer.vy + GAME_GRAVITY*dt);
+  gamePlayer.y += gamePlayer.vy*dt;
+  gamePlayer.grounded = false;
+  if (gamePlayer.vy >= 0) {
+    for (const platform of gamePlatforms) {
+      const horizontalOverlap = gamePlayer.x+GAME_PLAYER_WIDTH > platform.x && gamePlayer.x < platform.x+platform.w;
+      if (horizontalOverlap && oldBottom <= platform.y+2 && gamePlayer.y+GAME_PLAYER_HEIGHT >= platform.y) {
+        gamePlayer.y = platform.y-GAME_PLAYER_HEIGHT; gamePlayer.vy = 0; gamePlayer.grounded = true;
+      }
+    }
+  }
+  if (gamePlayer.y > GAME_VIEW_HEIGHT+100) { gamePlayer.x = gameSpawnX(); gamePlayer.y = 610-GAME_PLAYER_HEIGHT; gamePlayer.vy=0; }
+  const now = Date.now();
+  gameIdleWallet.stars += gameIdleRatePerMinute() * dt / 60;
+  gameCoins.forEach((coin,index) => {
+    if ((gameCoinCooldowns.get(index)||0)>now) return;
+    const dx = gamePlayer.x+GAME_PLAYER_WIDTH/2-coin.x;
+    const dy = gamePlayer.y+GAME_PLAYER_HEIGHT/2-coin.y;
+    if (dx*dx+dy*dy < 24*24) {
+      gamePlayer.score += 1;
+      gameIdleWallet.stars += 1;
+      gameCoinCooldowns.set(index,now+6500);
+      updateGameLeaderboard();
+      saveGameIdleWallet(true);
+    }
+  });
+  renderGameIdle();
+  if (now-gameLastIdleSave > 60000) saveGameIdleWallet();
+  drawPlatformer();
+  if (now-gameLastSync > 110 && !gameWriteBusy && gameActive) {
+    gameLastSync = now; gameWriteBusy = true;
+    set(gamePlayerDisconnectRef,gamePlayerPayload()).catch(error => {
+      $("gameConnection").textContent = "Connection issue";
+      console.warn("Player sync failed:",error.message);
+    }).finally(() => { gameWriteBusy = false; });
+  }
+  gameAnimationFrame = requestAnimationFrame(platformerFrame);
+}
+async function openGame() {
+  if (!currentUser || !rtdb) { showToast("The Realtime Database URL is not configured. Restore the URL in index.html first."); return; }
+  if (gameActive) return;
+  gameActive = true;
+  gameKeys.clear(); gameCoinCooldowns.clear(); gameLastFrameTime = 0; gameLastJumpDown = false; gameLastLeaderboardScore = -1;
+  gamePlayer = {x:gameSpawnX(),y:490-GAME_PLAYER_HEIGHT,vx:0,vy:0,facing:1,grounded:true,score:0};
+  gameIdleWallet = {stars:0,generatorLevel:0,lastClaimAt:0};
+  gameLastIdleSave = 0;
+  gameRemotePlayers = {}; gameLeaderboardData = {}; gameChatData = {};
+  $("gameConnection").textContent = "Connecting…";
+  $("gameModal").style.display = "flex";
+  drawPlatformer();
+  gamePlayerDisconnectRef = ref(rtdb,`game/players/${currentUser.uid}`);
+  try {
+    await loadGameIdleWallet();
+    await onDisconnect(gamePlayerDisconnectRef).remove();
+    await set(gamePlayerDisconnectRef,gamePlayerPayload());
+    gamePlayersUnsubscribe = onValue(ref(rtdb,"game/players"),snapshot => {
+      gameRemotePlayers = snapshot.val() || {};
+      $("gameOnline").textContent = `Players online: ${Object.keys(gameRemotePlayers).length}`;
+    },error => { $("gameConnection").textContent="Player sync unavailable"; showToast("Game player sync: "+error.message); });
+    gameLeaderboardUnsubscribe = onValue(ref(rtdb,"game/leaderboard"),snapshot => {
+      gameLeaderboardData = snapshot.val() || {}; renderGameLeaderboard();
+    },error => console.warn("Leaderboard listener:",error.message));
+    const chatQuery = rtdbQuery(ref(rtdb,"game/chat"),orderByChild("createdAt"),limitToLast(35));
+    gameChatUnsubscribe = onValue(chatQuery,snapshot => { gameChatData = snapshot.val() || {}; renderGameChat(); },error => console.warn("Game chat listener:",error.message));
+    $("gameConnection").textContent = "Connected to shared world";
+    gameLastSync = 0;
+    gameAnimationFrame = requestAnimationFrame(platformerFrame);
+  } catch (error) {
+    $("gameConnection").textContent = "Couldn't connect";
+    showToast("Couldn't enter shared world: "+error.message);
+    await exitGame();
+  }
+}
+async function exitGame() {
+  if (gameActive && currentUser && rtdb) await saveGameIdleWallet(true);
+  gameActive = false;
+  gameKeys.clear();
+  if (gameAnimationFrame) cancelAnimationFrame(gameAnimationFrame);
+  gameAnimationFrame = null;
+  if (gamePlayersUnsubscribe) gamePlayersUnsubscribe(); gamePlayersUnsubscribe = null;
+  if (gameLeaderboardUnsubscribe) gameLeaderboardUnsubscribe(); gameLeaderboardUnsubscribe = null;
+  if (gameChatUnsubscribe) gameChatUnsubscribe(); gameChatUnsubscribe = null;
+  if (gamePlayerDisconnectRef && currentUser) {
+    try { await remove(gamePlayerDisconnectRef); } catch (error) { console.warn("Could not remove game player presence:",error.message); }
+  }
+  gamePlayerDisconnectRef = null;
+  $("gameModal").style.display = "none";
+}
+
+function startPresence() {
+  if (!rtdb || !currentUser) return;
+  if (presenceConnectionUnsubscribe) presenceConnectionUnsubscribe();
+  const connectedRef = ref(rtdb, ".info/connected");
+  presenceConnectionUnsubscribe = onValue(connectedRef, async snapshot => {
+    if (snapshot.val() !== true || !currentUser) {
+      if (currentUser) $("currentStatus").textContent = "● Reconnecting...";
+      return;
+    }
+    const connectionRef = push(ref(rtdb, `status/${currentUser.uid}/connections`));
+    try {
+      await onDisconnect(connectionRef).remove();
+      await set(connectionRef, {state:"online", last_changed:rtdbServerTimestamp()});
+      myPresenceConnections.push(connectionRef);
+      $("currentStatus").innerHTML = '<span class="status-dot"></span>Online';
+      updateHeader();
+    } catch (error) {
+      $("currentStatus").textContent = "● Signed in";
+      showToast("Online status could not connect. Messaging will still work.");
+      console.warn("Presence setup failed:", error.message);
+    }
+  }, error => {
+    $("currentStatus").textContent = "● Signed in";
+    console.warn("Presence listener failed:", error.message);
+  });
+}
+
+function stopChatPresenceListeners() {
+  presenceUnsubscribers.forEach(unsubscribe => unsubscribe());
+  presenceUnsubscribers = [];
+  chatPresence.clear();
+}
+
+function startChatPresenceListeners() {
+  stopChatPresenceListeners();
+  if (!rtdb || !currentChat || !currentUser) return;
+  const memberIds = (currentChat.members || []).filter(uid => uid !== currentUser.uid);
+  memberIds.forEach(uid => {
+    const statusRef = ref(rtdb, `status/${uid}/connections`);
+    const unsubscribe = onValue(statusRef, snapshot => {
+      const connections = snapshot.val();
+      chatPresence.set(uid, !!connections && Object.keys(connections).length > 0);
+      updateHeader();
+    }, error => console.warn("Could not read member presence:", error.message));
+    presenceUnsubscribers.push(unsubscribe);
+  });
+  updateHeader();
+}
+
+function replyToMessage(id) {
+  const message = currentMessages.find(item => item.id === id);
+  if (!message) return;
+  replyingTo = message;
+  $("replyText").textContent = message.text || "Message";
+  $("replyBox").style.display = "block";
+  $("messageInput").focus();
+}
+function cancelReply() { replyingTo = null; $("replyBox").style.display = "none"; }
+
+const reactionChoices = ["❤️", "😂", "🤣", "😊", "😍", "🥰", "😎", "🤔", "😭", "😮", "😡", "👍", "👎", "💔", "🔥", "🎉", "✨", "🚀", "🎮", "💯", "🙌", "👏", "🤝", "👀", "🥹", "🤩", "😴", "💬", "🙏", "✅", "⭐", "💀", "🥳", "🤯", "🫶"];
+async function setMessageReaction(id, emoji) {
+  if (!currentChat || !currentUser || !reactionChoices.includes(emoji)) return;
+  const message = currentMessages.find(item => item.id === id);
+  if (!message) return;
+  const currentReaction = message.reactions?.[currentUser.uid];
+  const field = `reactions.${currentUser.uid}`;
+  try {
+    if (currentReaction === emoji) {
+      await updateDoc(doc(db, "chats", currentChat.id, "messages", id), { [field]: deleteField() });
+    } else {
+      await updateDoc(doc(db, "chats", currentChat.id, "messages", id), { [field]: emoji });
+    }
+  } catch (error) {
+    showToast("Couldn't update reaction: " + error.message);
+  }
+}
+
+const emojis = ["😀","😂","🤣","😊","😍","🥰","😎","🤔","😭","😮","😡","👍","👎","❤️","💔","🔥","🎉","✨","🚀","🎮","💯","🙌","👏","🤝","👀","🥹","🤩","😴","💬","🙏"];
+function initializeEmojis() {
+  const picker = $("emojiPicker");
+  emojis.forEach(emoji => { const button = document.createElement("button"); button.type="button"; button.textContent=emoji; button.addEventListener("click", () => { $("messageInput").value += emoji; $("messageInput").focus(); }); picker.appendChild(button); });
+}
+function toggleEmoji() { const picker = $("emojiPicker"); picker.style.display = picker.style.display === "grid" ? "none" : "grid"; }
+
+async function createPrivateChat() {
+  const targetName = normalizeUsername($("newChatUsername").value);
+  if (!usernameIsValid(targetName)) { showToast("Enter a valid username (3–20 letters, numbers, or underscores)."); return; }
+  if (targetName === username) { showToast("You can't start a chat with yourself."); return; }
+  try {
+    const targetSnapshot = await getDoc(doc(db, "usernames", targetName));
+    if (!targetSnapshot.exists()) { showToast("That username wasn't found."); return; }
+    const target = targetSnapshot.data();
+    const members = [currentUser.uid, target.uid].sort();
+    const chatId = "p_" + members.join("_");
+    const chatRef = doc(db, "chats", chatId);
+    const existing = await getDoc(chatRef);
+    if (!existing.exists()) {
+      const memberNames = {};
+      memberNames[currentUser.uid] = username;
+      memberNames[target.uid] = target.username;
+      try {
+        await setDoc(chatRef, {type:"private", members, memberNames, createdBy:currentUser.uid, createdAt:serverTimestamp(), updatedAt:serverTimestamp()});
+      } catch (writeError) {
+        const raced = await getDoc(chatRef);
+        if (!raced.exists()) throw writeError;
+      }
+    }
+    $("newChatUsername").value = "";
+    closeModal("newChatModal");
+    showToast("Conversation ready.");
+    const found = chats.find(chat => chat.id === chatId);
+    if (found) selectChat(chatId);
+  } catch (error) { showToast("Couldn't create conversation: " + error.message); }
+}
+
+function makeJoinCode() {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes = new Uint8Array(8);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, byte => alphabet[byte % alphabet.length]).join("");
+}
+async function createGroup() {
+  const groupName = $("groupName").value.trim();
+  if (!groupName || groupName.length > 40) { showToast("Enter a group name up to 40 characters."); return; }
+  try {
+    let code = makeJoinCode();
+    for (let attempt=0; attempt<5; attempt++) {
+      const codeDoc = await getDoc(doc(db, "groupCodes", code));
+      if (!codeDoc.exists()) break;
+      code = makeJoinCode();
+    }
+    const chatRef = doc(collection(db, "chats"));
+    const memberNames = {}; memberNames[currentUser.uid] = username;
+    await setDoc(chatRef, {type:"group", groupName, members:[currentUser.uid], memberNames, createdBy:currentUser.uid, joinCode:code, createdAt:serverTimestamp(), updatedAt:serverTimestamp()});
+    await setDoc(doc(db, "groupCodes", code), {chatId:chatRef.id, createdBy:currentUser.uid, createdAt:serverTimestamp()});
+    generatedJoinCode = code;
+    $("generatedCode").textContent = code;
+    $("groupName").value = "";
+    closeModal("groupModal"); openModal("codeModal");
+    showToast("Group created.");
+  } catch (error) { showToast("Couldn't create group: " + error.message); }
+}
+async function joinGroup() {
+  const code = $("joinCode").value.trim().toUpperCase();
+  if (!/^[A-Z0-9]{8}$/.test(code)) { showToast("Enter the 8-character group code."); return; }
+  try {
+    const codeSnapshot = await getDoc(doc(db, "groupCodes", code));
+    if (!codeSnapshot.exists()) { showToast("That group code wasn't found."); return; }
+    const chatId = codeSnapshot.data().chatId;
+    const chatRef = doc(db, "chats", chatId);
+    const nameField = `memberNames.${currentUser.uid}`;
+    await updateDoc(chatRef, {members:arrayUnion(currentUser.uid), [nameField]:username, updatedAt:serverTimestamp()});
+    const joinedSnapshot = await getDoc(chatRef);
+    if (joinedSnapshot.exists()) {
+      const joinedChat = {id:chatId, ...joinedSnapshot.data()};
+      const existingIndex = chats.findIndex(chat => chat.id === chatId);
+      if (existingIndex >= 0) chats[existingIndex] = joinedChat;
+      else chats.unshift(joinedChat);
+      renderChatList();
+      selectChat(chatId);
+    }
+    $("joinCode").value = ""; closeModal("joinModal");
+    showToast("You joined the group.");
+  } catch (error) {
+    showToast("Couldn't join that group. Check the code, or see whether you're already a member.");
+  }
+}
+function copyCode() {
+  if (!generatedJoinCode) return;
+  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(generatedJoinCode).then(() => showToast("Join code copied.")).catch(() => showToast("Join code: " + generatedJoinCode));
+  else showToast("Join code: " + generatedJoinCode);
+}
+function showGroupInfo() {
+  if (!currentChat) { showToast("Choose a conversation first."); return; }
+  if (currentChat.type !== "group") {
+    $("groupInfoTitle").textContent = "Private conversation";
+    $("groupInfoSummary").textContent = "Chatting with " + chatDisplayName(currentChat);
+    $("groupMembers").textContent = "Only the two conversation members can read these messages.";
+    $("groupOwnerControls").classList.add("hidden");
+    $("groupInfoButtons").classList.add("hidden");
+    $("privateInfoButtons").classList.remove("hidden");
+    openModal("groupInfoModal");
+    return;
+  }
+  $("groupInfoTitle").textContent = currentChat.groupName || "Group information";
+  $("groupInfoSummary").textContent = currentChat.isGlobal ? "Shared Community room for approved members of this site." : `Invite code: ${currentChat.joinCode || "Unavailable"}`;
+  const names = Object.values(currentChat.memberNames || {});
+  $("groupMembers").textContent = names.length ? `Members (${(currentChat.members || []).length}):\n${names.map(name => "• " + name).join("\n")}` : "No member list available.";
+  $("renameGroupInput").value = currentChat.groupName || "";
+  $("groupOwnerControls").classList.toggle("hidden", currentChat.isGlobal || currentChat.createdBy !== currentUser.uid);
+  $("groupInfoButtons").classList.toggle("hidden", !!currentChat.isGlobal);
+  $("privateInfoButtons").classList.toggle("hidden", !currentChat.isGlobal);
+  openModal("groupInfoModal");
+}
+
+async function renameGroup() {
+  if (!currentChat || currentChat.type !== "group" || currentChat.createdBy !== currentUser.uid) return;
+  const newName = $("renameGroupInput").value.trim();
+  if (!newName || newName.length > 40) { showToast("Enter a group name up to 40 characters."); return; }
+  try {
+    await updateDoc(doc(db, "chats", currentChat.id), {groupName:newName, updatedAt:serverTimestamp()});
+    closeModal("groupInfoModal");
+    showToast("Group name updated.");
+  } catch (error) { showToast("Couldn't rename group: " + error.message); }
+}
+
+async function copyCurrentGroupCode() {
+  if (!currentChat || currentChat.type !== "group") return;
+  const code = currentChat.joinCode || "";
+  if (!code) return;
+  try { await navigator.clipboard.writeText(code); showToast("Invite code copied."); }
+  catch { showToast("Invite code: " + code); }
+}
+
+async function leaveGroup() {
+  if (!currentChat || currentChat.type !== "group") return;
+  if (currentChat.isGlobal) { showToast("The Community room is shared by all members and cannot be left."); return; }
+  const group = currentChat;
+  if ((group.members || []).length <= 1) { showToast("This is the last member. A group owner cannot leave an empty group yet."); return; }
+  if (!confirm(`Leave ${group.groupName}? You will lose access to its messages.`)) return;
+  const remainingMembers = (group.members || []).filter(uid => uid !== currentUser.uid);
+  const remainingNames = {...(group.memberNames || {})};
+  delete remainingNames[currentUser.uid];
+  const changes = {members:remainingMembers, memberNames:remainingNames, updatedAt:serverTimestamp()};
+  if (group.createdBy === currentUser.uid) changes.createdBy = remainingMembers[0];
+  try {
+    await updateDoc(doc(db, "chats", group.id), changes);
+    closeModal("groupInfoModal");
+    currentChat = null;
+    currentMessages = [];
+    if (messagesUnsubscribe) messagesUnsubscribe();
+    messagesUnsubscribe = null;
+    if (typingUnsubscribe) typingUnsubscribe();
+    typingUnsubscribe = null;
+    await stopLocalTyping();
+    stopChatPresenceListeners();
+    $("typingIndicator").textContent = "";
+    renderEmptyChat();
+    showToast("You left the group.");
+  } catch (error) { showToast("Couldn't leave group: " + error.message); }
+}
+function searchChats() { renderChatList(); }
+function openModal(id) { $(id).style.display = "flex"; }
+function closeModal(id) { $(id).style.display = "none"; }
+function goBack() { $("app").classList.remove("chat-open"); }
+async function signOutUser() { if (confirm("Sign out of Whisper Math?")) { try { await Promise.allSettled(myPresenceConnections.map(connectionRef => remove(connectionRef))); myPresenceConnections = []; sessionStorage.removeItem("whisperMathAccessPassed"); sessionStorage.removeItem("whisperMathAccessCodeHash"); siteGatePassed = false; await signOut(auth); $("siteGate").classList.remove("hidden"); } catch (error) { showToast("Couldn't sign out: " + error.message); } } }
+window.addEventListener("pagehide", () => { stopLocalTyping(); gameKeys.clear(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) stopLocalTyping(); });
+
+window.addEventListener("whisper-site-gate-submit", () => {
+  if (typeof submitSiteGate === "function") submitSiteGate();
+});
+$("authForm").addEventListener("submit", submitAuth);
+$("authSwitchButton").addEventListener("click", switchAuthMode);
+$("notificationsToggle").addEventListener("change", event => saveNotificationPreference(event.target.checked));
+["customTheme","customAccent","customFont","customWallpaper","customFontSize","customRadius","customWidth","customSidebar","customCompact","customAvatars","customTimes","customMotion","customSquareAvatars"].forEach(id => {
+  $(id).addEventListener("input", updateCustomizationFromControls);
+  $(id).addEventListener("change", updateCustomizationFromControls);
+});
+$("resetCustomizationButton").addEventListener("click", resetCustomization);
+$("copyCustomizationButton").addEventListener("click", copyCustomizationBackup);
+$("importCustomizationButton").addEventListener("click", importCustomizationBackup);
+applyCustomization(loadCustomization(), false);
+$("searchInput").addEventListener("input", searchChats);
+$("messageInput").addEventListener("keydown", event => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendMessage(); } });
+$("messageInput").addEventListener("input", handleLocalTyping);
+$("messageInput").addEventListener("blur", () => stopLocalTyping());
+$("gameChatForm").addEventListener("submit", event => { event.preventDefault(); sendGameChat(); });
+window.addEventListener("keydown", event => {
+  if (!gameActive) return;
+  if (["ArrowLeft","ArrowRight","ArrowUp","Space"].includes(event.code)) event.preventDefault();
+  if (!event.repeat) gameKeys.add(event.code);
+});
+window.addEventListener("keyup", event => { gameKeys.delete(event.code); });
+window.addEventListener("blur", () => gameKeys.clear());
+document.querySelectorAll("[data-game-key]").forEach(button => {
+  const key = button.dataset.gameKey;
+  const press = event => { event.preventDefault(); gameKeys.add(key); };
+  const release = event => { event.preventDefault(); gameKeys.delete(key); };
+  button.addEventListener("pointerdown", press);
+  button.addEventListener("pointerup", release);
+  button.addEventListener("pointerleave", release);
+  button.addEventListener("pointercancel", release);
+});
+document.querySelectorAll(".modal-backdrop").forEach(modal => modal.addEventListener("click", event => { if (event.target === modal) modal.style.display = "none"; }));
+initializeEmojis();
+$("adminPortalButton").classList.add("hidden");
+
+Object.assign(window, {openModal, closeModal, createPrivateChat, createGroup, joinGroup, copyCode, sendMessage, replyToMessage, cancelReply, toggleEmoji, showGroupInfo, showToast, searchChats, goBack, signOutUser, renameGroup, leaveGroup, copyCurrentGroupCode, openSettings, changeAccountPassword, openAdminPortal, createSiteAccessCode, openAnnouncements, dismissAnnouncementBanner, publishAnnouncement, openGame, exitGame, buyIdleUpgrade});
+if (siteGatePassed) $("siteGate").classList.add("hidden");
+onAuthStateChanged(auth, async user => {
+  // Re-check a remembered access code against Firebase. This makes an admin's
+  // replacement/deactivation take effect even in a browser tab with a saved session.
+  const rememberedHash = sessionStorage.getItem("whisperMathAccessCodeHash") || "";
+  if (siteGatePassed && rememberedHash) {
+    try {
+      const rememberedCode = await getDoc(doc(db, "siteAccessCodes", rememberedHash));
+      if (!rememberedCode.exists() || rememberedCode.data().active !== true) {
+        siteGatePassed = false;
+        sessionStorage.removeItem("whisperMathAccessPassed");
+        sessionStorage.removeItem("whisperMathAccessCodeHash");
+      }
+    } catch (error) {
+      siteGatePassed = false;
+      sessionStorage.removeItem("whisperMathAccessPassed");
+      sessionStorage.removeItem("whisperMathAccessCodeHash");
+    }
+  } else {
+    siteGatePassed = false;
+  }
+  if (!siteGatePassed) {
+    pendingAuthUser = user;
+    $("siteGate").classList.remove("hidden");
+    $("authScreen").classList.add("hidden");
+    $("app").classList.add("hidden");
+    return;
+  }
+  handleAuthState(user);
+});
+</script>
+</body>
+</html>
