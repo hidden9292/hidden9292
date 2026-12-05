@@ -140,6 +140,15 @@ function drawFighter(p,color,isLocal=false,now=performance.now()/1000){const x=p
   ctx.fillStyle="#1f2937";ctx.fillRect(x-2,y-5,p.w+4,4);ctx.fillStyle=p.hp>55?"#22c55e":p.hp>25?"#f59e0b":"#ef4444";ctx.fillRect(x-2,y-5,(p.w+4)*Math.max(0,p.hp)/100,4);
   if(p.blocking){ctx.strokeStyle="#67e8f9";ctx.lineWidth=4;ctx.beginPath();ctx.arc(x+p.w/2,y+24,27,0,Math.PI*2);ctx.stroke();}
   if(p.specialUntil>now){ctx.strokeStyle="#22d3ee";ctx.lineWidth=5;ctx.beginPath();ctx.arc(x+p.w/2,y+24,58,0,Math.PI*2);ctx.stroke();}
+  // Large, high-contrast held weapon so it is easy to identify during online play.
+  const equipped=isLocal?progress.weapon:"pulse",def=weaponDefs[equipped]||weaponDefs.pulse;
+  const handX=x+p.w/2+p.face*13,handY=y+31,tipX=handX+p.face*(equipped==="bow"?34:equipped==="hammer"?32:equipped==="boomerang"?28:29);
+  ctx.save();ctx.lineCap="round";ctx.lineJoin="round";ctx.shadowBlur=12;
+  if(equipped==="bow"){ctx.strokeStyle="#ffe66d";ctx.shadowColor="#ffe66d";ctx.lineWidth=5;ctx.beginPath();ctx.arc(handX+p.face*9,handY,19,p.face>0?-1.25:Math.PI-1.25,p.face>0?1.25:Math.PI+1.25);ctx.stroke();ctx.strokeStyle="#ffffff";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(handX,handY-18);ctx.lineTo(handX,handY+18);ctx.stroke();}
+  else if(equipped==="hammer"){ctx.strokeStyle="#ff73d4";ctx.shadowColor="#ff73d4";ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(handX,handY);ctx.lineTo(tipX,handY-3);ctx.stroke();ctx.fillStyle="#ffe4fa";ctx.fillRect(tipX-p.face*8,handY-14,16,22);}
+  else if(equipped==="boomerang"){ctx.strokeStyle="#8bffcf";ctx.shadowColor="#8bffcf";ctx.lineWidth=6;ctx.beginPath();ctx.arc(handX+p.face*13,handY,13,p.face>0?-.8:Math.PI-.8,p.face>0?2.3:Math.PI+2.3);ctx.stroke();}
+  else{ctx.strokeStyle="#72f7ff";ctx.shadowColor="#72f7ff";ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(handX,handY);ctx.lineTo(tipX,handY-7);ctx.stroke();ctx.strokeStyle="#ffffff";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(handX,handY);ctx.lineTo(tipX,handY-7);ctx.stroke();}
+  ctx.restore();
   if(p.attackUntil>now){ctx.strokeStyle=p.attackKind==="RANGED"?"#ffe66d":p.attackKind==="HEAVY"?"#ff73d4":"#a5f3fc";ctx.lineWidth=5;ctx.shadowColor="#22d3ee";ctx.shadowBlur=18;ctx.beginPath();const sx=x+p.w/2+p.face*23;ctx.arc(sx,y+25,24,p.face>0?-.9:Math.PI-.9,p.face>0?.9:Math.PI+.9);ctx.stroke();}
   ctx.restore();}
 
@@ -169,8 +178,11 @@ function modeChanged(){const mode=$("combatMode").value;const copy={campaign:"Ca
 window.openGame=openGame;window.exitGame=exitGame;
 $("combatMode").addEventListener("change",modeChanged);
 $("combatStart").addEventListener("click",restart);
-$("combatPause").addEventListener("click",()=>{paused=!paused;$("combatPause").textContent=paused?"Resume":"Pause";setStatus(paused?"Paused":"Match running");});
-window.addEventListener("keydown",e=>{if(!running)return;if(["ArrowLeft","ArrowRight","ArrowUp","Space"].includes(e.code))e.preventDefault();keys.add(e.code);});
+$("combatPause").addEventListener("click",()=>{paused=!paused;$("combatPause").textContent=paused?"▶ RESUME":"Ⅱ PAUSE";setStatus(paused?"Paused · scroll down to the workshop":"Match running");keys.clear();});
+window.addEventListener("keydown",e=>{if(!running)return;
+  if(paused){if(["ArrowLeft","ArrowRight","ArrowUp","Space"].includes(e.code))return;}
+  if(["Digit1","Digit2","Digit3","Digit4"].includes(e.code)){const ids=["pulse","bow","hammer","boomerang"],id=ids[Number(e.code.slice(-1))-1];if(progress.ownedWeapons.includes(id)){progress.weapon=id;saveProgress();renderShop();setStatus(`Equipped ${weapon().name}`);draw();}else setStatus(`Unlock ${weaponDefs[id].name} in the Crystal Workshop first`);return;}
+  if(["ArrowLeft","ArrowRight","ArrowUp","Space"].includes(e.code))e.preventDefault();keys.add(e.code);});
 window.addEventListener("keyup",e=>keys.delete(e.code));window.addEventListener("blur",()=>keys.clear());
 document.querySelectorAll("[data-combat-key]").forEach(btn=>{const key=btn.dataset.combatKey;btn.addEventListener("pointerdown",e=>{e.preventDefault();keys.add(key);});for(const ev of ["pointerup","pointerleave","pointercancel"])btn.addEventListener(ev,()=>keys.delete(key));});
 onAuthStateChanged(auth,async u=>{user=u;if(!u){if(running)await exitGame();setConnection("Sign in required");}else if(running&&matchMode==="online"){startOnline();}});
