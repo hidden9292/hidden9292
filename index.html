@@ -141,9 +141,12 @@ body.theme-light .message-reaction-picker{box-shadow:0 8px 24px #0002}
 #gameUpgradeButton{width:100%;padding:9px 10px;border-radius:8px;border:1px solid #9a5cff;background:linear-gradient(90deg,#5422a8,#086a91);color:#fff;font-weight:700;font-size:11px;box-shadow:0 0 12px #7c3aed55}
 #gameUpgradeButton:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
 .game-idle-note{font-size:10px;color:#c4b5fd;margin-top:6px;line-height:1.35}
+.sim-toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:10px;background:var(--panel2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:11px}.sim-toolbar label{display:flex;flex-direction:column;gap:5px;color:var(--muted)}.sim-toolbar select,.sim-toolbar input{width:100%;min-width:0}.sim-toolbar select{background:var(--panel);color:var(--text);border:1px solid var(--border);padding:7px;border-radius:7px}.sim-toolbar input[type=range]{accent-color:var(--accent2)}.sim-toolbar output{color:var(--text);font-weight:700}.sim-actions{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}.sim-actions button{padding:8px 13px;border-radius:8px;background:var(--accent2);color:white;font-weight:700}.sim-info{display:flex;flex-direction:column;gap:10px}.sim-info p{font-size:12px;line-height:1.5;color:var(--muted)}.sim-metric{display:flex;justify-content:space-between;gap:8px;padding:8px;background:var(--panel);border-radius:7px;font-size:11px}.sim-metric strong{color:var(--text)}#platformerCanvas{image-rendering:auto;touch-action:manipulation;max-height:calc(100% - 220px)}
 @media(max-width:850px){.game-layout{grid-template-columns:1fr;grid-template-rows:minmax(250px,1fr) auto;overflow:auto}.game-sidebar{border-left:0;border-top:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr}.game-sidebar .game-side-section:first-child{border-right:1px solid var(--border)}.game-chat-section{grid-column:1/-1;min-height:230px}#gameLeaderboard{max-height:150px}.game-window{height:96vh}.game-touch-controls{display:flex}.game-help{display:none}}
 @media(max-width:520px){.game-backdrop{padding:0}.game-window{height:100vh;width:100%;border-radius:0}.game-main{padding:9px}.game-sidebar{grid-template-columns:1fr}.game-sidebar .game-side-section:first-child{border-right:0;border-bottom:1px solid var(--border)}#gameLeaderboard{max-height:100px}.game-chat-section{min-height:220px}.sidebar-extra-actions{grid-template-columns:1fr 1fr}}
 
+
+.combat-toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:10px;background:var(--panel2);border:1px solid var(--border);border-radius:10px;margin-top:9px;color:var(--text);font-size:12px}.combat-toolbar label{display:flex;align-items:center;gap:7px;color:var(--muted)}.combat-toolbar select{background:var(--panel);color:var(--text);border:1px solid var(--border);padding:8px;border-radius:7px}.combat-toolbar button,.combat-touch button{background:var(--accent2);color:white;padding:8px 12px;border-radius:8px;font-weight:700}.combat-toolbar button:disabled{opacity:.5}.combat-controls{display:flex;gap:12px;flex-wrap:wrap;padding:9px 2px;color:var(--muted);font-size:11px}.combat-controls b{color:var(--text)}.combat-touch{display:none;gap:8px;padding:7px 0}.combat-touch button{flex:1;min-height:42px;touch-action:none}.combat-player-list{display:flex;flex-direction:column;gap:7px;margin-top:10px}.combat-player{display:flex;justify-content:space-between;gap:8px;padding:8px;background:var(--panel);border-radius:7px;font-size:12px}.combat-player small{color:var(--muted)}@media(max-width:760px){.combat-touch{display:flex}.combat-controls{display:none}}
 </style>
 </head>
 <body>
@@ -329,20 +332,25 @@ body.theme-light .message-reaction-picker{box-shadow:0 8px 24px #0002}
 
 <div class="modal-backdrop" id="announcementsModal"><div class="modal" style="max-width:560px;max-height:85vh;overflow:auto"><h2>Announcements</h2><p>Updates published by the Whisper Math administrator.</p><div class="announcement-list" id="announcementList"><div class="admin-note">Loading announcements…</div></div><div class="modal-buttons"><button class="primary" onclick="closeModal('announcementsModal')">Close</button></div></div></div>
 
-<div class="game-backdrop" id="gameModal" aria-label="Shared platformer game">
+<div class="game-backdrop" id="gameModal" aria-label="Whisper combat platformer">
   <div class="game-window">
-    <div class="game-topbar"><div class="game-topbar-copy"><h2 id="gameMapTitle">Neon City · RGB Platformer</h2><p>Three rotating maps · Patrol bots · Floor hazards · Speed and jump boosts · Collect stars</p></div><button class="game-close" type="button" onclick="exitGame()" title="Exit game">✕</button></div>
+    <div class="game-topbar"><div class="game-topbar-copy"><h2 id="gameMapTitle">Whisper Arena</h2><p>Platformer combat · Battle training bots or other signed-in players</p></div><button class="game-close" type="button" onclick="exitGame()" title="Exit game">✕</button></div>
     <div class="game-layout">
       <div class="game-main">
-        <div class="game-hud"><span><strong id="gameScore">Stars collected: 0</strong></span><span id="gameOnline">Players online: 0</span><span id="gameIdleHud">Idle stars: 0</span><span id="gameConnection">Connecting…</span></div>
-        <canvas id="platformerCanvas" width="960" height="540" aria-label="Platformer game world"></canvas>
-        <div class="game-help">Move: A / D or ← / → · Jump: W / ↑ / Space · Avoid red patrol bots and orange floor hazards. Collect glowing S (speed) and J (jump) boosts for 8 seconds, plus stars. Maps rotate each time you open the game.</div>
-        <div class="game-touch-controls"><button type="button" data-game-key="ArrowLeft">◀</button><button type="button" data-game-key="Space">⬆ Jump</button><button type="button" data-game-key="ArrowRight">▶</button></div>
+        <div class="game-hud"><span><strong id="combatStatus">Choose a mode</strong></span><span id="combatHealth">Health: 100</span><span id="gameConnection">Offline training</span></div>
+        <canvas id="platformerCanvas" width="960" height="540" aria-label="2D platformer combat game"></canvas>
+        <div class="combat-toolbar">
+          <label>Game mode <select id="combatMode"><option value="bots">Battle training bots</option><option value="online">Online arena</option></select></label>
+          <button type="button" id="combatStart">Start / Restart</button>
+          <button type="button" id="combatPause">Pause</button>
+          <span id="combatScore">KOs: 0</span>
+        </div>
+        <div class="combat-controls"><span><b>Move</b> A / D or ← / →</span><span><b>Jump</b> W / ↑ / Space</span><span><b>Attack</b> J</span><span><b>Mobile</b> use the buttons</span></div>
+        <div class="combat-touch"><button type="button" data-combat-key="ArrowLeft">◀</button><button type="button" data-combat-key="Space">JUMP</button><button type="button" data-combat-key="ArrowRight">▶</button><button type="button" data-combat-key="KeyJ">HIT</button></div>
       </div>
       <aside class="game-sidebar">
-        <section class="game-side-section"><h3>🏆 Leaderboard</h3><div id="gameLeaderboard"><div class="game-side-note">Loading scores…</div></div><p class="game-side-note">Scores are stored on the free client-side setup and are not cheat-proof.</p></section>
-        <section class="game-side-section game-idle-section"><h3>⚡ RGB Idle Reactor</h3><div class="game-idle-balance" id="gameIdleBalance">0.0 ★</div><div class="game-idle-rate" id="gameIdleRate">0.2 stars / minute</div><button id="gameUpgradeButton" type="button" onclick="buyIdleUpgrade()">Upgrade reactor · 25 ★</button><div class="game-idle-note" id="gameIdleLevel">Reactor level 0 · Up to 8 hours of offline earnings</div></section>
-        <section class="game-side-section game-chat-section"><h3>💬 Game chat</h3><div id="gameChatList" aria-live="polite"><div class="game-side-note">Joining game chat…</div></div><form id="gameChatForm"><input id="gameChatInput" maxlength="180" autocomplete="off" placeholder="Say something…"><button type="submit">Send</button></form><p class="game-side-note">Keep chat friendly. Don't share personal information.</p></section>
+        <section class="game-side-section"><h3>🏆 Arena</h3><p id="combatExplanation" class="game-side-note">Choose training bots for a solo match, or Online arena to see other signed-in players.</p><div id="combatPlayerList" class="combat-player-list"><div class="game-side-note">No match running.</div></div><p class="game-side-note">Online mode shares player positions and cartoon hit events through Firebase Realtime Database. Bot mode works locally.</p></section>
+        <section class="game-side-section"><h3>🎮 How to play</h3><p class="game-side-note">Land on platforms, avoid enemy attacks, and press J to perform a short-range energy strike. This is a cartoon-style game with no realistic weapons or gore.</p></section>
       </aside>
     </div>
   </div>
@@ -1764,51 +1772,114 @@ function platformerFrame(timestamp) {
   }
   gameAnimationFrame = requestAnimationFrame(platformerFrame);
 }
-async function openGame() {
-  if (!currentUser || !rtdb) { showToast("The Realtime Database URL is not configured. Restore the URL in index.html first."); return; }
-  if (gameActive) return;
-  gameActive = true;
-  gameMapIndex=(gameMapIndex+1)%GAME_MAPS.length;
-  gameCurrentMap=GAME_MAPS[gameMapIndex];
-  gamePlatforms=gameCurrentMap.platforms.map(([x,y,w,h])=>({x,y,w,h}));
-  gameCoins=gameCurrentMap.coins.map(([x,y])=>({x,y}));
-  createGameEnemies(); createGameHazards(); createGamePowerups();
-  gamePowerupCooldowns.clear();
-  gameKeys.clear(); gameCoinCooldowns.clear(); gameLastFrameTime = 0; gameLastJumpDown = false; gameLastLeaderboardScore = -1;
-  gamePlayer = {x:gameSpawnX(),y:490-GAME_PLAYER_HEIGHT,vx:0,vy:0,facing:1,grounded:true,score:0,speedUntil:0,jumpUntil:0};
-  gameIdleWallet = {stars:0,generatorLevel:0,lastClaimAt:0};
-  gameLastIdleSave = 0;
-  gameRemotePlayers = {}; gameLeaderboardData = {}; gameChatData = {};
-  $("gameConnection").textContent = "Connecting…";
-  const gameHeading=$("gameMapTitle");
-  if(gameHeading) gameHeading.textContent=`${gameCurrentMap.name} · RGB Platformer`;
-  $("gameModal").style.display = "flex";
-  drawPlatformer();
-  gamePlayerDisconnectRef = ref(rtdb,`game/players/${currentUser.uid}`);
-  try {
-    await loadGameIdleWallet();
-    await onDisconnect(gamePlayerDisconnectRef).remove();
-    await set(gamePlayerDisconnectRef,gamePlayerPayload());
-    gamePlayersUnsubscribe = onValue(ref(rtdb,"game/players"),snapshot => {
-      gameRemotePlayers = snapshot.val() || {};
-      $("gameOnline").textContent = `Players online: ${Object.keys(gameRemotePlayers).length}`;
-    },error => { $("gameConnection").textContent="Player sync unavailable"; showToast("Game player sync: "+error.message); });
-    gameLeaderboardUnsubscribe = onValue(ref(rtdb,"game/leaderboard"),snapshot => {
-      gameLeaderboardData = snapshot.val() || {}; renderGameLeaderboard();
-    },error => console.warn("Leaderboard listener:",error.message));
-    const chatQuery = rtdbQuery(ref(rtdb,"game/chat"),orderByChild("createdAt"),limitToLast(35));
-    gameChatUnsubscribe = onValue(chatQuery,snapshot => { gameChatData = snapshot.val() || {}; renderGameChat(); },error => console.warn("Game chat listener:",error.message));
-    $("gameConnection").textContent = "Connected to shared world";
-    gameLastSync = 0;
-    gameAnimationFrame = requestAnimationFrame(platformerFrame);
-  } catch (error) {
-    $("gameConnection").textContent = "Couldn't connect";
-    showToast("Couldn't enter shared world: "+error.message);
-    await exitGame();
-  }
+// -------------------- Whisper Physics Lab --------------------
+let simMode = "double";
+let simPaused = false;
+let simLastStamp = 0;
+let simElapsed = 0;
+let simState = {};
+let simTrail = [];
+let simLastEnergy = 0;
+function simValue(id, fallback) { const el=$(id); return el ? Number(el.value) : fallback; }
+function simGravity() { return simValue("simGravity",9.8); }
+function simMass() { return simValue("simMass",1); }
+function simForce() { return simValue("simForce",18); }
+function simAngle() { return simValue("simAngle",45)*Math.PI/180; }
+function simReset() {
+  simElapsed=0; simTrail=[];
+  if(simMode==="double") simState={a1:2.25,a2:2.05,w1:0,w2:0,L1:155,L2:145};
+  else if(simMode==="pendulum") simState={a1:2.35,w1:0,L1:205};
+  else if(simMode==="projectile") simState={x:95,y:435,vx:0,vy:0,launched:false,bounces:0};
+  else simState={x:480,y:65,vx:0,vy:0,r:22,bounces:0};
+  simPaused=false;
+  const pause=$("simPause"); if(pause) pause.textContent="Pause";
+  if($("simStatus")) $("simStatus").textContent="Simulation running";
+  drawPhysicsSimulation();
 }
+function simSetMode() {
+  simMode=$("simMode").value;
+  const launch=$("simLaunch"); if(launch) launch.style.display=simMode==="projectile"?"inline-block":"none";
+  const title=$("gameMapTitle");
+  const names={double:"Double Pendulum",pendulum:"Simple Pendulum",projectile:"Projectile Launcher",drop:"Drop and Bounce"};
+  if(title) title.textContent="Whisper Physics Lab · "+names[simMode];
+  const desc={double:"Two linked pendulums exchange energy. The coupled motion is highly sensitive to starting conditions.",pendulum:"A pendulum swings under gravity. Its length and gravity affect the period; mass does not change the ideal period.",projectile:"Launch a ball and observe its curved path. Gravity accelerates it downward while horizontal speed stays approximately constant.",drop:"Drop a ball and watch it accelerate under gravity, then bounce with energy lost at each impact."};
+  $("simExplanation").textContent=desc[simMode];
+  simReset();
+}
+function drawPhysicsSimulation() {
+  const canvas=$("platformerCanvas"); if(!canvas) return;
+  const ctx=canvas.getContext("2d"), W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  const bg=ctx.createLinearGradient(0,0,0,H); bg.addColorStop(0,"#0b1426"); bg.addColorStop(1,"#101d31"); ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle="rgba(148,163,184,.12)";ctx.lineWidth=1;
+  for(let x=0;x<=W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<=H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  ctx.fillStyle="#94a3b8";ctx.font="12px Arial";ctx.fillText("Gravity: "+simGravity().toFixed(1)+" m/s²",18,24);
+  const drawBob=(x,y,r,label)=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle="#38bdf8";ctx.shadowColor="#38bdf8";ctx.shadowBlur=18;ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle="#e0f2fe";ctx.lineWidth=2;ctx.stroke();if(label){ctx.fillStyle="#e2e8f0";ctx.font="12px Arial";ctx.fillText(label,x+15,y-12);}};
+  if(simMode==="double"||simMode==="pendulum"){
+    const pivotX=480,pivotY=95;
+    ctx.fillStyle="#cbd5e1";ctx.fillRect(pivotX-35,pivotY-8,70,12);
+    const x1=pivotX+Math.sin(simState.a1)*simState.L1,y1=pivotY+Math.cos(simState.a1)*simState.L1;
+    ctx.strokeStyle="#cbd5e1";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(pivotX,pivotY);ctx.lineTo(x1,y1);ctx.stroke();drawBob(x1,y1,simMode==="double"?16:19,"m₁");
+    if(simMode==="double"){
+      const x2=x1+Math.sin(simState.a2)*simState.L2,y2=y1+Math.cos(simState.a2)*simState.L2;
+      ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();drawBob(x2,y2,17,"m₂");
+    }
+    ctx.fillStyle="#94a3b8";ctx.fillText("Pivot",pivotX+42,pivotY+4);
+  } else {
+    const floor=455;ctx.fillStyle="#64748b";ctx.fillRect(0,floor,W,3);
+    if(simTrail.length>1){ctx.beginPath();ctx.moveTo(simTrail[0].x,simTrail[0].y);for(const pt of simTrail)ctx.lineTo(pt.x,pt.y);ctx.strokeStyle="#fbbf24";ctx.lineWidth=2;ctx.stroke();}
+    drawBob(simState.x,simState.y,simState.r||15,simMode==="drop"?"ball":"projectile");
+    if(simMode==="projectile"){
+      ctx.fillStyle="#94a3b8";ctx.fillRect(50,435,55,20);ctx.fillStyle="#cbd5e1";ctx.fillText("Launcher",48,475);
+      ctx.fillStyle="#cbd5e1";ctx.fillText(simState.launched?"In flight · bounces: "+simState.bounces:"Press Launch ball to fire",18,510);
+    }else{ctx.fillStyle="#cbd5e1";ctx.fillText("Bounces: "+simState.bounces,18,510);}
+  }
+  const speed=Math.hypot(simState.vx||0,simState.vy||0);
+  $("simReadout").textContent="Time: "+simElapsed.toFixed(2)+" s";
+  $("simTime").textContent=simElapsed.toFixed(2)+" s";
+  $("simEnergy").textContent=(simMode==="double"||simMode==="pendulum"?"ω₁ "+(simState.w1||0).toFixed(2)+" rad/s":"Speed "+speed.toFixed(2)+" m/s");
+  $("simMassReadout").textContent=simMass().toFixed(1)+" kg";
+}
+function physicsFrame(timestamp){
+  if(!gameActive) return;
+  const dt=Math.min(.018,Math.max(0,(timestamp-(simLastStamp||timestamp))/1000));simLastStamp=timestamp;
+  if(!simPaused&&dt>0){
+    const g=simGravity(),m=simMass();simElapsed+=dt;
+    if(simMode==="pendulum"){
+      const alpha=-(g/simState.L1)*Math.sin(simState.a1);simState.w1+=alpha*dt;simState.w1*=Math.pow(.999,dt*60);simState.a1+=simState.w1*dt;
+    }else if(simMode==="double"){
+      const {a1,a2,w1,w2,L1,L2}=simState;
+      const d=a1-a2,den=2*m+m- m*Math.cos(2*d);
+      const acc1=(-g*(2*m+m)*Math.sin(a1)-m*g*Math.sin(a1-2*a2)-2*Math.sin(d)*m*(w2*w2*L2+w1*w1*L1*Math.cos(d)))/(L1*den);
+      const acc2=(2*Math.sin(d)*(w1*w1*L1*(2*m)+g*(2*m)*Math.cos(a1)+w2*w2*L2*m*Math.cos(d)))/(L2*den);
+      simState.w1+=acc1*dt;simState.w2+=acc2*dt;simState.a1+=simState.w1*dt;simState.a2+=simState.w2*dt;
+    }else if(simMode==="projectile"&&simState.launched){simState.vy+=g*32*dt;simState.x+=simState.vx*32*dt;simState.y+=simState.vy*32*dt;if(simState.y>440){simState.y=440;simState.vy=-Math.abs(simState.vy)*.55;simState.vx*=.82;simState.bounces++;if(Math.abs(simState.vy)<25)simState.launched=false;}}
+    else if(simMode==="drop") {simState.vy+=g*32*dt;simState.y+=simState.vy*dt*32;if(simState.y>455-simState.r){simState.y=455-simState.r;simState.vy=-Math.abs(simState.vy)*.72;simState.vx*=.85;simState.bounces++;if(Math.abs(simState.vy)<22)simState.vy=0;}}
+    if(simMode==="projectile"||simMode==="drop"){simTrail.push({x:simState.x,y:simState.y});if(simTrail.length>180)simTrail.shift();}
+  }
+  drawPhysicsSimulation();gameAnimationFrame=requestAnimationFrame(physicsFrame);
+}
+function simLaunchBall(){if(simMode!=="projectile")return;const speed=simForce(),angle=simAngle();simState={x:105,y:430,vx:speed*Math.cos(angle),vy:-speed*Math.sin(angle),r:14,launched:true,bounces:0};simTrail=[];simElapsed=0;}
+async function openGame(){
+  if(!currentUser){showToast("Sign in to open the Physics Lab.");return;}
+  if(gameActive)return;
+  gameActive=true;simLastStamp=0;gameKeys.clear();
+  $("gameModal").style.display="flex";
+  if($("gameConnection"))$("gameConnection").textContent="Local simulation";
+  if(!$("simMode").dataset.bound){
+    $("simMode").addEventListener("change",simSetMode);$("simReset").addEventListener("click",simReset);
+    $("simPause").addEventListener("click",()=>{simPaused=!simPaused;$("simPause").textContent=simPaused?"Resume":"Pause";$("simStatus").textContent=simPaused?"Simulation paused":"Simulation running";});
+    $("simLaunch").addEventListener("click",simLaunchBall);
+    [["simGravity","gravityOut",v=>Number(v).toFixed(1)],["simMass","massOut",v=>Number(v).toFixed(1)],["simForce","forceOut",v=>String(v)],["simAngle","angleOut",v=>String(v)]].forEach(([id,out,fmt])=>$(id).addEventListener("input",e=>{$(out).textContent=fmt(e.target.value);if(id==="simMass")$("simMassReadout").textContent=Number(e.target.value).toFixed(1)+" kg";}));
+    $("simMode").dataset.bound="1";
+  }
+  simSetMode();
+  try{const chatQuery=rtdbQuery(ref(rtdb,"game/chat"),orderByChild("createdAt"),limitToLast(35));gameChatUnsubscribe=onValue(chatQuery,snapshot=>{gameChatData=snapshot.val()||{};renderGameChat();},error=>console.warn("Simulation chat listener:",error.message));}catch(e){console.warn("Simulation chat unavailable:",e.message);}
+  gameAnimationFrame=requestAnimationFrame(physicsFrame);
+}
+
 async function exitGame() {
-  if (gameActive && currentUser && rtdb) await saveGameIdleWallet(true);
   gameActive = false;
   gameKeys.clear();
   if (gameAnimationFrame) cancelAnimationFrame(gameAnimationFrame);
@@ -2143,5 +2214,6 @@ onAuthStateChanged(auth, async user => {
   handleAuthState(user);
 });
 </script>
+<script type="module" src="script.js"></script>
 </body>
 </html>
