@@ -23,7 +23,7 @@ let platforms = [
 let user=null, running=false, paused=false, raf=0, last=0, camera=0;
 let myRef=null, playersUnsub=null, remotePlayers={};
 let lastPublish=0, publishBusy=false, attackCounter=0, seenAttacks={};
-let bots=[], particles=[], score=0, shards=0, crystals=[], crystalTimer=0, matchMode="campaign", matchStarted=false;
+let bots=[], particles=[], score=0, shards=0, crystals=[], crystalTimer=0, powerups=[], powerupTimer=0, matchMode="campaign", matchStarted=false;
 const LEVELS=[
  {name:"NEON OUTSKIRTS",foes:2,hp:75,speed:0.82,reward:35,layout:0},
  {name:"PIXEL RUINS",foes:3,hp:90,speed:0.90,reward:45,layout:1},
@@ -54,7 +54,7 @@ function renderShop(){const bal=$("shopBalance");if(bal)bal.textContent=`${progr
 window.whisperBuyUpgrade=buyUpgrade;window.whisperBuyWeapon=buyWeapon;
 loadProgress();renderShop();
 setInterval(()=>{if(progress.idle>0){progress.wallet+=progress.idle*.5;renderShop();updateHud();saveProgress();}},1000);
-let player={x:90,y:420,vx:0,vy:0,w:34,h:48,hp:100+progress.health*15,maxHp:100+progress.health*15,face:1,ground:false,jumps:0,attackUntil:0,cooldown:0,invuln:0,ko:0,name:"You",dashUntil:0,dashCooldown:0,blocking:false,specialUntil:0,specialCooldown:0};
+let player={x:90,y:420,vx:0,vy:0,w:34,h:48,hp:100+progress.health*15,maxHp:100+progress.health*15,face:1,ground:false,jumps:0,attackUntil:0,cooldown:0,invuln:0,ko:0,name:"You",dashUntil:0,dashCooldown:0,blocking:false,specialUntil:0,specialCooldown:0,speedBuff:0,damageBuff:0,shieldBuff:0};
 const COLORS=["#60a5fa","#fb7185","#34d399","#fbbf24","#c084fc"];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const random=(a,b)=>a+Math.random()*(b-a);
@@ -83,8 +83,8 @@ function makeBots(){
  bots=Array.from({length:count},(_,i)=>({id:"bot"+i,name:matchMode==="campaign"?(count===1?"GLITCH OVERLORD":`Rival ${i+1}`):["Training Bot","Rival Bot","Guard Bot"][i%3],x:520+i*(Math.min(1500,1450)/Math.max(1,count-1)),y:420,vx:0,vy:0,w:count===1?58:34,h:count===1?68:48,hp:matchMode==="campaign"?lv.hp:100,maxHp:matchMode==="campaign"?lv.hp:100,face:-1,ground:false,attackUntil:0,cooldown:random(.3,1),invuln:0,ai:random(0,2),speed:matchMode==="campaign"?lv.speed:1,color:COLORS[(i+1)%COLORS.length],ko:0,blocking:false}));
 }
 function startMatch(){
-  matchMode=$("combatMode").value; levelClearShown=false; matchStarted=true; paused=false; score=0;shards=progress.wallet;camera=0;particles=[];crystals=[];crystalTimer=0;setLevelLayout(matchMode==="campaign"?(LEVELS[progress.campaignLevel-1]||LEVELS[0]):{layout:0});
-  player={x:90,y:420,vx:0,vy:0,w:34,h:48,hp:100+progress.health*15,maxHp:100+progress.health*15,face:1,ground:false,jumps:0,attackUntil:0,cooldown:0,invuln:0,ko:0,name:user?.displayName||user?.email?.split("@")[0]||"Player",dashUntil:0,dashCooldown:0,blocking:false,specialUntil:0,specialCooldown:0};
+  matchMode=$("combatMode").value; levelClearShown=false; matchStarted=true; paused=false; score=0;shards=progress.wallet;camera=0;particles=[];crystals=[];crystalTimer=0;powerups=[];powerupTimer=0;setLevelLayout(matchMode==="campaign"?(LEVELS[progress.campaignLevel-1]||LEVELS[0]):{layout:0});
+  player={x:90,y:420,vx:0,vy:0,w:34,h:48,hp:100+progress.health*15,maxHp:100+progress.health*15,face:1,ground:false,jumps:0,attackUntil:0,cooldown:0,invuln:0,ko:0,name:user?.displayName||user?.email?.split("@")[0]||"Player",dashUntil:0,dashCooldown:0,blocking:false,specialUntil:0,specialCooldown:0,speedBuff:0,damageBuff:0,shieldBuff:0};
   makeBots();
   if(matchMode==="campaign"){setConnection("CAMPAIGN · SOLO QUEST");setStatus(`Level ${progress.campaignLevel}: ${LEVELS[progress.campaignLevel-1].name}`);}
   else if(matchMode==="online"){
@@ -95,11 +95,11 @@ function startMatch(){
   updateHud(); draw();
 }
 function jump(p){if(p.ground||p.jumps<2){p.vy=p.jumps===0?-620:-560;p.ground=false;p.jumps=(p.jumps||0)+1;burst(p.x+p.w/2,p.y+p.h,"#93c5fd");}}
-function attack(p,now){if(p.cooldown>0)return;const w=p===player?weapon():weaponDefs.pulse;p.cooldown=p===player?w.cooldown:.62;p.attackUntil=now+(p===player&&w.kind==="RANGED"?.32:.18);if(p===player){p.attackRange=w.range;p.attackDamage=w.damage*(1+progress.power*.04);p.attackKind=w.kind;p.attackAt=Date.now();}if(p===player&&matchMode==="online"){
+function attack(p,now){if(p.cooldown>0)return;const w=p===player?weapon():weaponDefs.pulse;p.cooldown=p===player?w.cooldown:.62;p.attackUntil=now+(p===player&&w.kind==="RANGED"?.32:.18);if(p===player){p.attackRange=w.range;p.attackDamage=w.damage*(1+progress.power*.04)*(p.damageBuff>0?1.8:1);p.attackKind=w.kind;p.attackAt=Date.now();}if(p===player&&matchMode==="online"){
   attackCounter++; publishOwn();
 }}
 function rectHit(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;}
-function hurt(target,amount,from){if(target.invuln>0||target.hp<=0)return;const blocked=!!target.blocking&&((target.face>0&&from.x>target.x)||(target.face<0&&from.x<target.x));if(blocked){amount*=.28;target.vx*=.35;burst(target.x+target.w/2,target.y+target.h/2,"#67e8f9");}target.hp=Math.max(0,target.hp-amount);target.invuln=blocked?.22:.48;if(!blocked){target.vx=(target.x<from.x?-1:1)*260;target.vy=-170;}burst(target.x+target.w/2,target.y+target.h/2,"#fbbf24");if(target.hp<=0){target.ko=(target.ko||0)+1;if(target===player){setStatus("Knocked out · respawning…");setTimeout(()=>{if(running&&matchStarted){player.x=Math.max(70,camera+120);player.y=400;player.hp=player.maxHp||100;player.invuln=1.5;updateHud();}},1100);}else{score++;const reward=matchMode==="campaign"?18+progress.campaignLevel*3:12;progress.wallet+=reward;shards=progress.wallet;saveProgress();renderShop();if(matchMode==="bots"){setTimeout(()=>{if(running){target.x=random(400,WORLD_W-100);target.y=420;target.hp=target.maxHp||100;target.invuln=1.2;}},900);}else if(matchMode==="campaign"){checkLevelClear();}}}updateHud();}
+function hurt(target,amount,from){if(target.invuln>0||target.hp<=0)return;if(target===player&&target.shieldBuff>0){burst(target.x+target.w/2,target.y+target.h/2,"#67e8f9");return;}const blocked=!!target.blocking&&((target.face>0&&from.x>target.x)||(target.face<0&&from.x<target.x));if(blocked){amount*=.28;target.vx*=.35;burst(target.x+target.w/2,target.y+target.h/2,"#67e8f9");}target.hp=Math.max(0,target.hp-amount);target.invuln=blocked?.22:.48;if(!blocked){target.vx=(target.x<from.x?-1:1)*260;target.vy=-170;}burst(target.x+target.w/2,target.y+target.h/2,"#fbbf24");if(target.hp<=0){target.ko=(target.ko||0)+1;if(target===player){setStatus("Knocked out · respawning…");setTimeout(()=>{if(running&&matchStarted){player.x=Math.max(70,camera+120);player.y=400;player.hp=player.maxHp||100;player.invuln=1.5;updateHud();}},1100);}else{score++;const reward=matchMode==="campaign"?18+progress.campaignLevel*3:12;progress.wallet+=reward;shards=progress.wallet;saveProgress();renderShop();if(matchMode==="bots"){setTimeout(()=>{if(running){target.x=random(400,WORLD_W-100);target.y=420;target.hp=target.maxHp||100;target.invuln=1.2;}},900);}else if(matchMode==="campaign"){checkLevelClear();}}}updateHud();}
 let levelClearShown=false;
 function checkLevelClear(){
  if(matchMode!=="campaign"||levelClearShown||!bots.length||!bots.every(b=>b.hp<=0))return;
@@ -121,7 +121,7 @@ function physics(p,dt){p.vy+=1500*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.pow(.0
 function playerInput(dt,now){
   const left=keys.has("ArrowLeft")||keys.has("KeyA"),right=keys.has("ArrowRight")||keys.has("KeyD");
   if(left){player.vx-=1900*dt;player.face=-1;}if(right){player.vx+=1900*dt;player.face=1;}
-  player.vx=clamp(player.vx,-300,300);
+  player.vx=clamp(player.vx,-(player.speedBuff>0?430:300),(player.speedBuff>0?430:300));
   const jumpDown=keys.has("Space")||keys.has("ArrowUp")||keys.has("KeyW");
   if(jumpDown&&!player._jump)jump(player);player._jump=jumpDown;
   if(keys.has("KeyJ")&&!player._attack)attack(player,now);player._attack=keys.has("KeyJ");
@@ -138,6 +138,7 @@ function drawFighter(p,color,isLocal=false,now=performance.now()/1000){const x=p
   ctx.fillStyle="#0b1020";ctx.fillRect(x+5,y+10,p.w-10,p.h-10);ctx.fillStyle=color;ctx.fillRect(x+4,y+13,p.w-8,p.h-13);ctx.fillStyle="#f2c7a5";ctx.beginPath();ctx.arc(x+p.w/2,y+10,11,0,Math.PI*2);ctx.fill();ctx.fillStyle="#111827";ctx.fillRect(x+(p.face>0?19:9),y+8,4,3);
   ctx.fillStyle="#fff";ctx.font="11px Arial";ctx.textAlign="center";ctx.fillText(p.name||"Player",x+p.w/2,y-9);
   ctx.fillStyle="#1f2937";ctx.fillRect(x-2,y-5,p.w+4,4);ctx.fillStyle=p.hp>55?"#22c55e":p.hp>25?"#f59e0b":"#ef4444";ctx.fillRect(x-2,y-5,(p.w+4)*Math.max(0,p.hp)/100,4);
+  if(isLocal&&p.shieldBuff>0){ctx.strokeStyle="#67e8f9";ctx.lineWidth=5;ctx.shadowColor="#67e8f9";ctx.shadowBlur=16;ctx.beginPath();ctx.arc(x+p.w/2,y+24,34,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0;}
   if(p.blocking){ctx.strokeStyle="#67e8f9";ctx.lineWidth=4;ctx.beginPath();ctx.arc(x+p.w/2,y+24,27,0,Math.PI*2);ctx.stroke();}
   if(p.specialUntil>now){ctx.strokeStyle="#22d3ee";ctx.lineWidth=5;ctx.beginPath();ctx.arc(x+p.w/2,y+24,58,0,Math.PI*2);ctx.stroke();}
   // Large, high-contrast held weapon so it is easy to identify during online play.
@@ -154,23 +155,30 @@ function drawFighter(p,color,isLocal=false,now=performance.now()/1000){const x=p
 
 function spawnCrystal(){const x=clamp(player.x+random(180,620),80,WORLD_W-80);const platform=platforms.filter(q=>q.y<FLOOR&&x>=q.x-20&&x<=q.x+q.w+20).sort((a,b)=>Math.abs(a.x+a.w/2-x)-Math.abs(b.x+b.w/2-x))[0];crystals.push({x,y:platform?platform.y-25:455,phase:random(0,Math.PI*2)});}
 function updateCrystals(dt,now){crystalTimer+=dt;if(crystalTimer>5&&crystals.length<5){spawnCrystal();crystalTimer=0;}for(const c of crystals)c.phase+=dt*3;crystals=crystals.filter(c=>{const magnet=progress.magnet*35;const hit=player.x-magnet<c.x+17&&player.x+player.w+magnet>c.x-17&&player.y- magnet<c.y+17&&player.y+player.h+magnet>c.y-17;if(hit){const bonus=1+progress.magnet;progress.wallet+=bonus;shards=progress.wallet;saveProgress();burst(c.x,c.y,"#facc15");updateHud();return false;}return true;});}
+const POWERUP_TYPES={speed:{label:"SPEED BOOST",color:"#38bdf8",symbol:"⚡",duration:8},damage:{label:"DAMAGE BOOST",color:"#fb7185",symbol:"✦",duration:8},shield:{label:"SHIELD",color:"#67e8f9",symbol:"⬡",duration:7},health:{label:"HEALTH +35",color:"#4ade80",symbol:"♥",duration:0}};
+function spawnPowerup(){const types=Object.keys(POWERUP_TYPES);const type=types[Math.floor(Math.random()*types.length)];const x=clamp(player.x+random(260,650),80,WORLD_W-80);const platform=platforms.filter(q=>q.y<FLOOR&&x>=q.x-20&&x<=q.x+q.w+20).sort((a,b)=>Math.abs(a.x+a.w/2-x)-Math.abs(b.x+b.w/2-x))[0];powerups.push({x,y:platform?platform.y-26:455,type,phase:random(0,Math.PI*2)});}
+function updatePowerups(dt){powerupTimer+=dt;if(powerupTimer>12&&powerups.length<3){spawnPowerup();powerupTimer=0;}for(const p of powerups)p.phase+=dt*3;powerups=powerups.filter(p=>{const hit=player.x<p.x+22&&player.x+player.w>p.x-22&&player.y<p.y+22&&player.y+player.h>p.y-22;if(!hit)return true;const def=POWERUP_TYPES[p.type];if(p.type==="health")player.hp=Math.min(player.maxHp,player.hp+35);else player[p.type+"Buff"]=def.duration;burst(p.x,p.y,def.color);setStatus("POWER-UP: "+def.label+(def.duration?" · "+def.duration+" seconds":""));updateHud();return false;});}
+function drawPowerups(){for(const p of powerups){const def=POWERUP_TYPES[p.type],y=p.y+Math.sin(p.phase)*6,x=p.x-camera;ctx.save();ctx.shadowColor=def.color;ctx.shadowBlur=20;ctx.fillStyle=def.color;ctx.beginPath();ctx.arc(x,y,15,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle="#101426";ctx.font="bold 16px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(def.symbol,x,y+1);ctx.restore();}}
+function updateBuffTimers(dt){for(const key of ["speedBuff","damageBuff","shieldBuff"])player[key]=Math.max(0,(player[key]||0)-dt);}
+function buffSummary(){const a=[];if(player.speedBuff>0)a.push("⚡ Speed "+Math.ceil(player.speedBuff)+"s");if(player.damageBuff>0)a.push("✦ Damage "+Math.ceil(player.damageBuff)+"s");if(player.shieldBuff>0)a.push("⬡ Shield "+Math.ceil(player.shieldBuff)+"s");return a.length?a.join(" · "):"No active power-ups";}
+
 function drawCrystals(){for(const c of crystals){const y=c.y+Math.sin(c.phase)*5;ctx.save();ctx.translate(c.x-camera,y);ctx.rotate(Math.PI/4);ctx.fillStyle="#facc15";ctx.shadowColor="#facc15";ctx.shadowBlur=16;ctx.fillRect(-8,-8,16,16);ctx.restore();}}
 
 function draw(){const now=performance.now()/1000;ctx.clearRect(0,0,W,H);const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,"#111b38");bg.addColorStop(1,"#070b18");ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
   ctx.save();ctx.translate(-camera,0);ctx.strokeStyle="rgba(148,163,184,.09)";for(let x=0;x<WORLD_W;x+=80){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
   for(const q of platforms){ctx.fillStyle=q.y===FLOOR?"#24304c":"#364b76";ctx.fillRect(q.x,q.y,q.w,q.h);ctx.fillStyle="#7dd3fc";ctx.fillRect(q.x,q.y,q.w,4);}
   ctx.restore();
-  drawCrystals();
+  drawCrystals();drawPowerups();
   if(matchMode==="bots"||matchMode==="campaign")bots.forEach(b=>drawFighter(b,b.color,false,now));else Object.values(remotePlayers).filter(x=>x.uid!==user?.uid).forEach((r,i)=>drawFighter(r,COLORS[i%COLORS.length],false,now));
   drawFighter(player,"#818cf8",true,now);
   particles.forEach(a=>{ctx.globalAlpha=clamp(a.life/.35,0,1);ctx.fillStyle=a.color;ctx.fillRect(a.x-camera,a.y,4,4);});ctx.globalAlpha=1;
-  ctx.fillStyle="#cbd5e1";ctx.font="13px Arial";ctx.fillText(matchMode==="campaign"?`LEVEL ${progress.campaignLevel}: ${LEVELS[progress.campaignLevel-1].name}`:matchMode==="bots"?"PRACTICE ARENA":"ONLINE ARENA",18,25);ctx.fillStyle="#ffe66d";ctx.fillText(`WEAPON: ${weapon().name.toUpperCase()}`,18,45);
+  ctx.fillStyle="#cbd5e1";ctx.font="13px Arial";ctx.fillText(matchMode==="campaign"?`LEVEL ${progress.campaignLevel}: ${LEVELS[progress.campaignLevel-1].name}`:matchMode==="bots"?"PRACTICE ARENA":"ONLINE ARENA",18,25);ctx.fillStyle="#ffe66d";ctx.fillText(`WEAPON: ${weapon().name.toUpperCase()}`,18,45);ctx.fillStyle="#a7f3d0";ctx.font="12px Arial";ctx.fillText(buffSummary(),18,64);
 }
 function updatePlayersList(){const el=$("combatPlayerList");if(!el)return;const entries=(matchMode==="bots"||matchMode==="campaign")?bots.map(b=>({name:b.name,hp:b.hp,kind:"BOT"})):Object.values(remotePlayers).map(r=>({name:r.name||"Player",hp:r.hp??100,kind:r.uid===user?.uid?"YOU":"ONLINE"}));if(matchMode==="online"&&!entries.length){el.innerHTML='<div class="game-side-note">Waiting for other players to join…</div>';return;}el.innerHTML=entries.map(p=>`<div class="combat-player"><span>${escapeHtml(p.name)}</span><small>${p.kind} · ${Math.max(0,Math.ceil(p.hp))} HP</small></div>`).join("");}
 function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 async function publishOwn(){if(!myRef||!user||matchMode!=="online"||publishBusy)return;publishBusy=true;try{await set(myRef,{uid:user.uid,name:(user.displayName||user.email?.split("@")[0]||"Player").slice(0,20),x:Math.round(player.x),y:Math.round(player.y),w:player.w,h:player.h,hp:Math.round(player.hp),face:player.face,attackId:attackCounter,attackUntil:player.attackUntil,attackAt:player.attackAt||0,attackRange:player.attackRange||weapon().range,attackDamage:player.attackDamage||weapon().damage,updatedAt:Date.now()});}catch(e){setConnection("Online sync error · check database rules");console.warn("Arena sync failed",e);}finally{publishBusy=false;}}
 function startOnline(){if(playersUnsub)playersUnsub();myRef=ref(db,`game/arena/players/${user.uid}`);onDisconnect(myRef).remove().catch(e=>console.warn("onDisconnect setup:",e));playersUnsub=onValue(arenaRef,snap=>{const data=snap.val()||{};const now=Date.now();remotePlayers={};for(const [uid,v] of Object.entries(data)){if(!v||now-(v.updatedAt||0)>12000)continue;remotePlayers[uid]={...v,uid,attackUntil:(Date.now()-(v.attackAt||0)<220?performance.now()/1000+.12:0)};if(uid!==user.uid&&seenAttacks[uid]!==v.attackId){if(seenAttacks[uid]!==undefined&&Date.now()-(v.attackAt||0)<420){const dx=player.x-v.x;const reach=Math.min(280,Math.max(45,Number(v.attackRange)||82));const inFront=(v.face>0?dx>0&&dx<reach:dx<0&&dx>-reach);if(inFront&&Math.abs(player.y-v.y)<65)hurt(player,Math.min(45,Number(v.attackDamage)||12),{x:v.x});}seenAttacks[uid]=v.attackId;}}updatePlayersList();if(matchMode==="online")setConnection(`${Object.keys(remotePlayers).length} player(s) connected`);},e=>{setConnection("Online unavailable · check Firebase rules");console.error(e);});}
-function frame(ts){if(!running)return;const dt=Math.min(.033,(ts-(last||ts))/1000);last=ts;if(!paused&&matchStarted){const now=ts/1000;playerInput(dt,now);physics(player,dt);doCombat(now);for(const b of bots){if((matchMode==="bots"||matchMode==="campaign")&&b.hp>0)physics(b,dt);}for(const a of particles){a.x+=a.vx*dt;a.y+=a.vy*dt;a.vy+=400*dt;a.life-=dt;}particles=particles.filter(a=>a.life>0);updateCrystals(dt,now);camera=clamp(player.x-W*.42,0,WORLD_W-W);if(matchMode==="online"&&ts-lastPublish>110){lastPublish=ts;publishOwn();}updateHud();}draw();raf=requestAnimationFrame(frame);}
+function frame(ts){if(!running)return;const dt=Math.min(.033,(ts-(last||ts))/1000);last=ts;if(!paused&&matchStarted){const now=ts/1000;playerInput(dt,now);physics(player,dt);doCombat(now);for(const b of bots){if((matchMode==="bots"||matchMode==="campaign")&&b.hp>0)physics(b,dt);}for(const a of particles){a.x+=a.vx*dt;a.y+=a.vy*dt;a.vy+=400*dt;a.life-=dt;}particles=particles.filter(a=>a.life>0);updateCrystals(dt,now);updatePowerups(dt);updateBuffTimers(dt);camera=clamp(player.x-W*.42,0,WORLD_W-W);if(matchMode==="online"&&ts-lastPublish>110){lastPublish=ts;publishOwn();}updateHud();}draw();raf=requestAnimationFrame(frame);}
 function openGame(){if(!user){setStatus("Sign in before opening the arena");return;}if(running)return;running=true;$("gameModal").style.display="flex";startMatch();if(matchMode==="online")startOnline();last=0;raf=requestAnimationFrame(frame);}
 async function exitGame(){running=false;matchStarted=false;cancelAnimationFrame(raf);keys.clear();if(playersUnsub)playersUnsub();playersUnsub=null;if(myRef){try{await remove(myRef);}catch(e){console.warn(e);}myRef=null;}remotePlayers={};$("gameModal").style.display="none";}
 function restart(){if(!running){openGame();return;}startMatch();if(matchMode==="online")startOnline();}
