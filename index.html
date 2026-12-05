@@ -147,6 +147,35 @@ body.theme-light .message-reaction-picker{box-shadow:0 8px 24px #0002}
 
 
 .combat-toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:10px;background:var(--panel2);border:1px solid var(--border);border-radius:10px;margin-top:9px;color:var(--text);font-size:12px}.combat-toolbar label{display:flex;align-items:center;gap:7px;color:var(--muted)}.combat-toolbar select{background:var(--panel);color:var(--text);border:1px solid var(--border);padding:8px;border-radius:7px}.combat-toolbar button,.combat-touch button{background:var(--accent2);color:white;padding:8px 12px;border-radius:8px;font-weight:700}.combat-toolbar button:disabled{opacity:.5}.combat-controls{display:flex;gap:12px;flex-wrap:wrap;padding:9px 2px;color:var(--muted);font-size:11px}.combat-controls b{color:var(--text)}.combat-touch{display:none;gap:8px;padding:7px 0}.combat-touch button{flex:1;min-height:42px;touch-action:none}.combat-player-list{display:flex;flex-direction:column;gap:7px;margin-top:10px}.combat-player{display:flex;justify-content:space-between;gap:8px;padding:8px;background:var(--panel);border-radius:7px;font-size:12px}.combat-player small{color:var(--muted)}@media(max-width:760px){.combat-touch{display:flex}.combat-controls{display:none}}
+
+/* Retro arcade presentation */
+.game-window{background:#090d1d;border:3px solid #39f6dc;border-radius:4px;box-shadow:0 0 0 4px #24134c,0 0 32px #00e5ff55;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.game-topbar{background:repeating-linear-gradient(90deg,#17123b 0 12px,#1c1648 12px 24px);border-bottom:2px solid #ff4fd8;color:#fff}
+.game-topbar h2{font-family:ui-monospace,monospace;letter-spacing:2px;text-transform:uppercase;text-shadow:2px 2px #ff3eb5,4px 4px #05d9f5}
+.game-topbar p,.game-hud,.game-help,.combat-controls{font-family:ui-monospace,monospace;letter-spacing:.2px}
+.game-main{background:radial-gradient(ellipse at top,#1b2050,#090d1d 72%)}
+#platformerCanvas{border:3px solid #ff4fd8;border-radius:2px;box-shadow:0 0 0 3px #24134c,0 0 20px #00e5ff55;image-rendering:pixelated}
+.game-sidebar{background:#100d2b;border-left:2px solid #39f6dc}
+.game-side-section{border-color:#34265e}
+.game-side-section h3{color:#45f5e1;text-transform:uppercase;letter-spacing:1px}
+.combat-toolbar{background:#151039;border:2px solid #7655c9;border-radius:2px;font-family:ui-monospace,monospace}
+.combat-toolbar button,.combat-touch button{border:2px solid #54f7e5;border-radius:2px;background:#402080;box-shadow:3px 3px #09051b;color:#fff;font-family:inherit;text-transform:uppercase}
+.combat-toolbar button:hover,.combat-touch button:hover{background:#8b2db8}
+.campaign-banner{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 10px;background:#17133b;border:1px solid #ff4fd8;color:#ffe66d;font:700 11px ui-monospace,monospace}.retro-shop{background:#0d1029;border:2px solid #39f6dc;padding:10px;box-shadow:inset 0 0 18px #5423a533;font-family:ui-monospace,monospace}
+.retro-shop-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#54f7e5;font-weight:900;letter-spacing:1px;font-size:12px;margin-bottom:9px;text-shadow:0 0 8px #00e5ff}
+.retro-shop-head span{color:#ffe66d}
+.retro-shop-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.retro-shop-card{min-width:0;background:#17133b;border:1px solid #7655c9;padding:8px}
+.retro-shop-card h3{font-size:10px;color:#ff73d4;letter-spacing:1px;margin:0 0 7px}
+.retro-shop-card p{font-size:10px;color:#b7b4e8;line-height:1.4;margin:4px 0}
+.retro-buy{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:5px 0;padding:6px;background:#0d0c24;border:1px solid #443b83;color:#e9e7ff;font-size:10px}
+.retro-buy button{padding:5px 7px;background:#253d78;border:1px solid #54f7e5;color:#fff;font:inherit;cursor:pointer}
+.retro-buy button:disabled{opacity:.35;cursor:not-allowed}
+.retro-buy button.equipped{background:#126b62;color:#fff}
+.retro-shop-foot{font-size:9px;color:#918dc5;margin-top:8px}
+@media(max-width:850px){.retro-shop-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.retro-shop-grid{grid-template-columns:1fr}.retro-shop-head{font-size:10px}}
+
 </style>
 </head>
 <body>
@@ -334,23 +363,33 @@ body.theme-light .message-reaction-picker{box-shadow:0 8px 24px #0002}
 
 <div class="game-backdrop" id="gameModal" aria-label="Whisper combat platformer">
   <div class="game-window">
-    <div class="game-topbar"><div class="game-topbar-copy"><h2 id="gameMapTitle">Whisper Arena</h2><p>Platformer combat · Battle training bots or other signed-in players</p></div><button class="game-close" type="button" onclick="exitGame()" title="Exit game">✕</button></div>
+    <div class="game-topbar"><div class="game-topbar-copy"><h2 id="gameMapTitle">Whisper Arena</h2><p>RETRO PLATFORMER · CLEAR LEVELS OR ENTER THE ONLINE ARENA</p></div><button class="game-close" type="button" onclick="exitGame()" title="Exit game">✕</button></div>
     <div class="game-layout">
       <div class="game-main">
         <div class="game-hud"><span><strong id="combatStatus">Choose a mode</strong></span><span id="combatHealth">Health: 100</span><span id="gameConnection">Offline training</span></div>
+        <div class="campaign-banner"><span id="campaignStage">STAGE 1 / 8</span><span id="campaignObjective">DEFEAT ALL RIVALS</span><span id="campaignBest">BEST: 1</span></div>
         <canvas id="platformerCanvas" width="960" height="540" aria-label="2D platformer combat game"></canvas>
         <div class="combat-toolbar">
-          <label>Game mode <select id="combatMode"><option value="bots">Battle training bots</option><option value="online">Online arena</option></select></label>
+          <label>Game mode <select id="combatMode"><option value="campaign">LEVEL CAMPAIGN</option><option value="online">ONLINE ARENA</option><option value="bots">Practice bots</option></select></label>
           <button type="button" id="combatStart">Start / Restart</button>
           <button type="button" id="combatPause">Pause</button>
-          <span id="combatScore">KOs: 0</span>
+          <span id="combatScore">Level 1 · KOs: 0</span>
         </div>
+        <section class="retro-shop" aria-label="Crystal upgrades and weapons">
+          <div class="retro-shop-head"><strong>✦ CRYSTAL WORKSHOP ✦</strong><span id="shopBalance">0 CRYSTALS</span></div>
+          <div class="retro-shop-grid">
+            <div class="retro-shop-card"><h3>PERMANENT UPGRADES</h3><div id="upgradeShop"></div></div>
+            <div class="retro-shop-card"><h3>WEAPON ARMORY</h3><div id="weaponShop"></div></div>
+            <div class="retro-shop-card"><h3>IDLE GENERATOR</h3><p id="idleShopInfo">Earn crystals while away.</p><div id="idleShop"></div></div>
+          </div>
+          <p class="retro-shop-foot">Progress saves in this browser. Idle rewards are capped at 8 hours.</p>
+        </section>
         <div class="combat-controls"><span><b>Move</b> A / D or ← / →</span><span><b>Jump</b> W / ↑ / Space</span><span><b>Strike</b> J</span><span><b>Double jump</b> press jump again in air</span><span><b>Dash</b> K</span><span><b>Block</b> hold L</span><span><b>Energy burst</b> E</span><span><b>Mobile</b> use the buttons</span></div>
         <div class="combat-touch"><button type="button" data-combat-key="ArrowLeft">◀</button><button type="button" data-combat-key="Space">JUMP</button><button type="button" data-combat-key="ArrowRight">▶</button><button type="button" data-combat-key="KeyJ">HIT</button><button type="button" data-combat-key="KeyK">DASH</button><button type="button" data-combat-key="KeyL">BLOCK</button><button type="button" data-combat-key="KeyE">BURST</button></div>
       </div>
       <aside class="game-sidebar">
-        <section class="game-side-section"><h3>🏆 Arena</h3><p id="combatExplanation" class="game-side-note">Choose training bots for a solo match, or Online arena to see other signed-in players.</p><div id="combatPlayerList" class="combat-player-list"><div class="game-side-note">No match running.</div></div><p class="game-side-note">Online mode shares player positions and cartoon hit events through Firebase Realtime Database. Bot mode works locally.</p></section>
-        <section class="game-side-section"><h3>🎮 How to play</h3><p class="game-side-note">Land on platforms, double-jump, dash past opponents, hold L to block, and press E for a cooldown-based energy burst. Press J for a quick strike. This is a cartoon-style game with no realistic weapons or gore.</p></section>
+        <section class="game-side-section"><h3>🏆 Campaign / Arena</h3><p id="combatExplanation" class="game-side-note">Beat every opponent in a level to unlock the next stage, or enter the online arena.</p><div id="combatPlayerList" class="combat-player-list"><div class="game-side-note">No match running.</div></div><p class="game-side-note">Campaign and practice are local. Online mode shares player positions and cartoon hit events through Firebase Realtime Database.</p></section>
+        <section class="game-side-section"><h3>🎮 How to play</h3><p class="game-side-note">Clear each level by defeating every opponent. Later levels add more and tougher rivals. Land on platforms, double-jump, dash, block, and use your special energy burst. This is a cartoon-style game with no realistic weapons or gore.</p></section>
       </aside>
     </div>
   </div>
