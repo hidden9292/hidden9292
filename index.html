@@ -113,8 +113,8 @@ body.theme-light .message-reaction-picker{box-shadow:0 8px 24px #0002}
 .game-topbar{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--border);background:var(--panel2)}
 .game-topbar-copy{flex:1;min-width:0}.game-topbar h2{font-size:17px}.game-topbar p{font-size:11px;color:var(--muted);margin-top:4px}
 .game-close{width:36px;height:36px;border-radius:9px;background:var(--panel3);font-size:18px}
-.game-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:0;min-height:0;flex:1}
-.game-main{padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
+.game-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:0;min-height:0;flex:1;overflow:hidden}
+.game-main{padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#765cff #100d2b}
 .game-hud{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:12px}
 .game-hud strong{color:var(--text)}
 #platformerCanvas{display:block;width:100%;height:auto;max-height:calc(100% - 95px);aspect-ratio:16/9;background:#090b20;border:1px solid #765cff;border-radius:12px;box-shadow:0 0 14px #7c3aed66, inset 0 0 26px #00e5ff18;image-rendering:pixelated;touch-action:none}
@@ -146,7 +146,9 @@ body.theme-light .message-reaction-picker{box-shadow:0 8px 24px #0002}
 @media(max-width:520px){.game-backdrop{padding:0}.game-window{height:100vh;width:100%;border-radius:0}.game-main{padding:9px}.game-sidebar{grid-template-columns:1fr}.game-sidebar .game-side-section:first-child{border-right:0;border-bottom:1px solid var(--border)}#gameLeaderboard{max-height:100px}.game-chat-section{min-height:220px}.sidebar-extra-actions{grid-template-columns:1fr 1fr}}
 
 
-.combat-toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:10px;background:var(--panel2);border:1px solid var(--border);border-radius:10px;margin-top:9px;color:var(--text);font-size:12px}.combat-toolbar label{display:flex;align-items:center;gap:7px;color:var(--muted)}.combat-toolbar select{background:var(--panel);color:var(--text);border:1px solid var(--border);padding:8px;border-radius:7px}.combat-toolbar button,.combat-touch button{background:var(--accent2);color:white;padding:8px 12px;border-radius:8px;font-weight:700}.combat-toolbar button:disabled{opacity:.5}.combat-controls{display:flex;gap:12px;flex-wrap:wrap;padding:9px 2px;color:var(--muted);font-size:11px}.combat-controls b{color:var(--text)}.combat-touch{display:none;gap:8px;padding:7px 0}.combat-touch button{flex:1;min-height:42px;touch-action:none}.combat-player-list{display:flex;flex-direction:column;gap:7px;margin-top:10px}.combat-player{display:flex;justify-content:space-between;gap:8px;padding:8px;background:var(--panel);border-radius:7px;font-size:12px}.combat-player small{color:var(--muted)}@media(max-width:760px){.combat-touch{display:flex}.combat-controls{display:none}}
+.combat-toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:10px;background:var(--panel2);border:1px solid var(--border);border-radius:10px;margin-top:9px;color:var(--text);font-size:12px}.combat-toolbar label{display:flex;align-items:center;gap:7px;color:var(--muted)}.combat-toolbar select{background:var(--panel);color:var(--text);border:1px solid var(--border);padding:8px;border-radius:7px}.combat-toolbar button,.combat-touch button{background:var(--accent2);color:white;padding:8px 12px;border-radius:8px;font-weight:700}.combat-toolbar button:disabled{opacity:.5}.weapon-key-help{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;margin:0 0 10px;background:linear-gradient(110deg,#17143a,#101a35);border:2px solid #39f6dc;box-shadow:0 0 12px #00e5ff22;color:#f5f3ff;font:12px ui-monospace,monospace}
+.weapon-key-help strong{color:#ff72dc;letter-spacing:1px}.weapon-key-help span{display:flex;align-items:center;gap:5px}.weapon-key-help kbd{display:inline-grid;place-items:center;min-width:25px;height:25px;border:2px solid #ffe66d;background:#292044;color:#ffe66d;font-weight:900;font-size:14px;box-shadow:0 2px 0 #9a6b24}.weapon-key-help small{flex-basis:100%;color:#9fe9ff}
+.combat-controls{display:flex;gap:12px;flex-wrap:wrap;padding:9px 2px;color:var(--muted);font-size:11px}.combat-controls b{color:var(--text)}.combat-touch{display:none;gap:8px;padding:7px 0}.combat-touch button{flex:1;min-height:42px;touch-action:none}.combat-player-list{display:flex;flex-direction:column;gap:7px;margin-top:10px}.combat-player{display:flex;justify-content:space-between;gap:8px;padding:8px;background:var(--panel);border-radius:7px;font-size:12px}.combat-player small{color:var(--muted)}@media(max-width:760px){.combat-touch{display:flex}.combat-controls{display:none}}
 
 /* Retro arcade presentation */
 .game-window{background:#090d1d;border:3px solid #39f6dc;border-radius:4px;box-shadow:0 0 0 4px #24134c,0 0 32px #00e5ff55;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
@@ -372,7 +374,7 @@ body.theme-light .message-reaction-picker{box-shadow:0 8px 24px #0002}
         <div class="combat-toolbar">
           <label>Game mode <select id="combatMode"><option value="campaign">LEVEL CAMPAIGN</option><option value="online">ONLINE ARENA</option><option value="bots">Practice bots</option></select></label>
           <button type="button" id="combatStart">Start / Restart</button>
-          <button type="button" id="combatPause">Pause</button>
+          <button type="button" id="combatPause" title="Pause or resume the current level">Ⅱ PAUSE</button>
           <span id="combatScore">Level 1 · KOs: 0</span>
         </div>
         <section class="retro-shop" aria-label="Crystal upgrades and weapons">
@@ -385,6 +387,7 @@ body.theme-light .message-reaction-picker{box-shadow:0 8px 24px #0002}
           <p class="retro-shop-foot">Progress saves in this browser. Idle rewards are capped at 8 hours.</p>
         </section>
         <div class="combat-controls"><span><b>Move</b> A / D or ← / →</span><span><b>Jump</b> W / ↑ / Space</span><span><b>Strike</b> J</span><span><b>Double jump</b> press jump again in air</span><span><b>Dash</b> K</span><span><b>Block</b> hold L</span><span><b>Energy burst</b> E</span><span><b>Mobile</b> use the buttons</span></div>
+        <div class="weapon-key-help" id="weaponKeyHelp"><strong>WEAPON KEYS</strong><span><kbd>1</kbd> Pulse Blade</span><span><kbd>2</kbd> Pixel Bow</span><span><kbd>3</kbd> Comet Hammer</span><span><kbd>4</kbd> Loop Disc</span><small>Press J to use your equipped weapon. Only weapons you own can be selected.</small></div>
         <div class="combat-touch"><button type="button" data-combat-key="ArrowLeft">◀</button><button type="button" data-combat-key="Space">JUMP</button><button type="button" data-combat-key="ArrowRight">▶</button><button type="button" data-combat-key="KeyJ">HIT</button><button type="button" data-combat-key="KeyK">DASH</button><button type="button" data-combat-key="KeyL">BLOCK</button><button type="button" data-combat-key="KeyE">BURST</button></div>
       </div>
       <aside class="game-sidebar">
