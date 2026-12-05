@@ -345,12 +345,12 @@ body.theme-light .message-reaction-picker{box-shadow:0 8px 24px #0002}
           <button type="button" id="combatPause">Pause</button>
           <span id="combatScore">KOs: 0</span>
         </div>
-        <div class="combat-controls"><span><b>Move</b> A / D or ← / →</span><span><b>Jump</b> W / ↑ / Space</span><span><b>Attack</b> J</span><span><b>Mobile</b> use the buttons</span></div>
-        <div class="combat-touch"><button type="button" data-combat-key="ArrowLeft">◀</button><button type="button" data-combat-key="Space">JUMP</button><button type="button" data-combat-key="ArrowRight">▶</button><button type="button" data-combat-key="KeyJ">HIT</button></div>
+        <div class="combat-controls"><span><b>Move</b> A / D or ← / →</span><span><b>Jump</b> W / ↑ / Space</span><span><b>Strike</b> J</span><span><b>Double jump</b> press jump again in air</span><span><b>Dash</b> K</span><span><b>Block</b> hold L</span><span><b>Energy burst</b> E</span><span><b>Mobile</b> use the buttons</span></div>
+        <div class="combat-touch"><button type="button" data-combat-key="ArrowLeft">◀</button><button type="button" data-combat-key="Space">JUMP</button><button type="button" data-combat-key="ArrowRight">▶</button><button type="button" data-combat-key="KeyJ">HIT</button><button type="button" data-combat-key="KeyK">DASH</button><button type="button" data-combat-key="KeyL">BLOCK</button><button type="button" data-combat-key="KeyE">BURST</button></div>
       </div>
       <aside class="game-sidebar">
         <section class="game-side-section"><h3>🏆 Arena</h3><p id="combatExplanation" class="game-side-note">Choose training bots for a solo match, or Online arena to see other signed-in players.</p><div id="combatPlayerList" class="combat-player-list"><div class="game-side-note">No match running.</div></div><p class="game-side-note">Online mode shares player positions and cartoon hit events through Firebase Realtime Database. Bot mode works locally.</p></section>
-        <section class="game-side-section"><h3>🎮 How to play</h3><p class="game-side-note">Land on platforms, avoid enemy attacks, and press J to perform a short-range energy strike. This is a cartoon-style game with no realistic weapons or gore.</p></section>
+        <section class="game-side-section"><h3>🎮 How to play</h3><p class="game-side-note">Land on platforms, double-jump, dash past opponents, hold L to block, and press E for a cooldown-based energy burst. Press J for a quick strike. This is a cartoon-style game with no realistic weapons or gore.</p></section>
       </aside>
     </div>
   </div>
@@ -2161,7 +2161,8 @@ $("searchInput").addEventListener("input", searchChats);
 $("messageInput").addEventListener("keydown", event => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendMessage(); } });
 $("messageInput").addEventListener("input", handleLocalTyping);
 $("messageInput").addEventListener("blur", () => stopLocalTyping());
-$("gameChatForm").addEventListener("submit", event => { event.preventDefault(); sendGameChat(); });
+const legacyGameChatForm = $("gameChatForm");
+if (legacyGameChatForm) legacyGameChatForm.addEventListener("submit", event => { event.preventDefault(); sendGameChat(); });
 window.addEventListener("keydown", event => {
   if (!gameActive) return;
   if (["ArrowLeft","ArrowRight","ArrowUp","Space"].includes(event.code)) event.preventDefault();
